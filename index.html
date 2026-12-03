@@ -113,6 +113,15 @@ dialog .row button{font-size:13px}
 .recording .exit-record{display:block}
 .exit-record:hover{opacity:1}
 body.viewer .studio-only{display:none!important}
+.celebrate{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(244,243,238,.55);cursor:pointer}
+.celebrate.show{display:flex}
+.celebrate canvas{position:absolute;inset:0;width:100%;height:100%}
+.celebrate .card{position:relative;text-align:center;padding:34px 54px;background:var(--paper);border:1px solid var(--border);border-radius:22px;box-shadow:0 20px 90px rgba(24,57,43,.2);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.celebrate .card .eyebrow{display:block;margin-bottom:10px}
+.celebrate .card strong{display:block;font-size:clamp(40px,7vw,84px);font-weight:650;letter-spacing:-3px;color:var(--green);line-height:1.15}
+.celebrate .card span.sub{display:block;margin-top:12px;font-size:15px;color:var(--muted)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.celebrate .card{animation:none}}
 
 /* board */
 .g-paper{fill:var(--paper)}
@@ -315,6 +324,7 @@ body.viewer .studio-only{display:none!important}
 
 <button class="exit-record" id="b-exitrec">촬영 화면 나가기</button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="celebrate" id="celebrate" role="status" aria-live="polite"><canvas id="fx"></canvas><div class="card"><span class="eyebrow">PUZZLE SOLVED</span><strong>정답입니다!</strong><span class="sub" id="cel-sub"></span></div></div>
 
 <dialog id="dlg">
   <h2>문제 코드</h2>
@@ -659,7 +669,7 @@ function check(quiet){
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){const d=digitAt(r,c);if(!d)empty++;else if(P.solution&&P.solution[r][c]!==d)wrong++;}
   const conf=conflicts().size;
   if(P.solution){
-    if(!empty&&!wrong){say('정답입니다.');stopTimer();return;}
+    if(!empty&&!wrong){const ran=tRun||tSec>0;stopTimer();celebrate(ran?'풀이 시간 '+fmt(tSec):'');return;}
     if(quiet)return;
     say(wrong?`정답과 다른 칸이 ${wrong}개 있습니다. 빈칸 ${empty}개.`:`지금까지는 모두 맞습니다. 빈칸 ${empty}개.`);
   }else{
@@ -673,6 +683,35 @@ function autoDone(){if(mode==='solve'&&filled())check(true);}
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 function startTimer(){if(tRun)return;tRun=true;tInt=setInterval(()=>{tSec++;$('timer').textContent=fmt(tSec);},1000);$('b-tstart').textContent='멈춤';}
 function stopTimer(){tRun=false;clearInterval(tInt);$('b-tstart').textContent='시작';}
+
+/* ---------- celebration ---------- */
+let fxRaf=0,fxTimer=0;
+function celebrate(sub){
+  const box=$('celebrate'),cv=$('fx'),ctx=cv.getContext('2d');
+  $('cel-sub').textContent=sub||'화면을 누르면 닫힙니다.';
+  box.classList.add('show');cancelAnimationFrame(fxRaf);clearTimeout(fxTimer);
+  fxTimer=setTimeout(endCelebrate,6500);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const dpr=Math.min(2,devicePixelRatio||1),w=cv.width=innerWidth*dpr,h=cv.height=innerHeight*dpr;
+  const cols=['#306553','#e2b93b','#d9694f','#4f9ac4','#b07cc6','#7fb069','#f08fa3'];
+  let parts=[],rockets=[],t0=performance.now(),next=0,last=t0;
+  const burst=(x,y)=>{const col=cols[Math.floor(Math.random()*cols.length)],col2=cols[Math.floor(Math.random()*cols.length)],n=70+Math.floor(Math.random()*40);
+    for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=(2+Math.random()*7)*dpr;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,decay:.008+Math.random()*.012,col:i%3?col:col2,r:(1.6+Math.random()*2.2)*dpr});}};
+  const frame=now=>{
+    const el=now-t0,dt=Math.min(2.5,(now-last)/16.7);last=now;
+    if(el<4200&&el>=next){next=el+220+Math.random()*320;const x=w*(.12+Math.random()*.76);rockets.push({x,y:h,vy:-(11+Math.random()*5)*dpr*Math.sqrt(h/(900*dpr)),ty:h*(.14+Math.random()*.38)});}
+    ctx.clearRect(0,0,w,h);
+    rockets=rockets.filter(r=>{r.y+=r.vy*dpr*0+r.vy*dt;r.vy+=.12*dpr*dt;ctx.fillStyle='#306553';ctx.beginPath();ctx.arc(r.x,r.y,2.2*dpr,0,7);ctx.fill();
+      if(r.y<=r.ty||r.vy>=0){burst(r.x,r.y);return false;}return true;});
+    parts=parts.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.975,dt);p.vy=p.vy*Math.pow(.975,dt)+.11*dpr*dt;p.life-=p.decay*dt;
+      if(p.life<=0)return false;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();return true;});
+    ctx.globalAlpha=1;
+    if(el<4200||parts.length||rockets.length)fxRaf=requestAnimationFrame(frame);
+  };
+  fxRaf=requestAnimationFrame(frame);
+}
+function endCelebrate(){cancelAnimationFrame(fxRaf);clearTimeout(fxTimer);$('celebrate').classList.remove('show');}
+$('celebrate').addEventListener('click',endCelebrate);
 
 /* ---------- pointer ---------- */
 function addSel(k,remove){const i=sel.indexOf(k);if(remove){if(i>=0)sel.splice(i,1);}else if(i<0)sel.push(k);else{sel.splice(i,1);sel.push(k);}}
@@ -737,7 +776,7 @@ document.addEventListener('keydown',e=>{
     enter(d,e.shiftKey?'corner':e.ctrlKey?'center':inputMode);return;
   }
   if(code==='Backspace'||code==='Delete'){e.preventDefault();del();return;}
-  if(code==='Escape'){if(document.body.classList.contains('recording')&&!sel.length){setRec(false);return;}sel=[];render();return;}
+  if(code==='Escape'){if($('celebrate').classList.contains('show')){endCelebrate();return;}if(document.body.classList.contains('recording')&&!sel.length){setRec(false);return;}sel=[];render();return;}
   if(code.startsWith('Arrow')){
     e.preventDefault();
     const dr={ArrowUp:-1,ArrowDown:1}[code]||0,dc={ArrowLeft:-1,ArrowRight:1}[code]||0;
