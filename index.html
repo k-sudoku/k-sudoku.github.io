@@ -6,307 +6,356 @@
 <title>스도쿠 스튜디오</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: three columns. Rules on the left, the grid in the middle taking all spare height, input pad on the right. Fits a 16:9 recording window. */
+/* Layout idea: board and input on the left two thirds, puzzle notes on the right third. Paper-and-moss palette, one light theme by choice. */
 :root{
-  --bg:#e9edf2; --panel:#f7f9fb; --paper:#ffffff; --ink:#131c26; --muted:#5d6b7a;
-  --line:#c9d1da; --accent:#1f4fd8; --sel:#ffc83d; --bad:#e5484d; --soft:#dfe5ec;
-  --font-ui:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  --font-num:"Lexend","IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#11161c; --panel:#19212a; --paper:#202a35; --ink:#e8edf2; --muted:#93a1b0;
-    --line:#3a4857; --accent:#7aa7ff; --sel:#ffc83d; --bad:#ff6b6f; --soft:#2a3541; color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#11161c; --panel:#19212a; --paper:#202a35; --ink:#e8edf2; --muted:#93a1b0;
-  --line:#3a4857; --accent:#7aa7ff; --sel:#ffc83d; --bad:#ff6b6f; --soft:#2a3541; color-scheme:dark;
+  --bg:#f4f3ee; --ink:#24372f; --muted:#7c857b; --green:#306553; --border:#dedfd5; --paper:#fffefb;
+  --font:Inter,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.5;display:flex;flex-direction:column}
-button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-
-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
-.brand{font-family:var(--font-num);font-weight:600;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
-.brand b{color:var(--accent);font-weight:600}
-.seg{display:inline-flex;background:var(--soft);border-radius:9px;padding:3px;gap:2px}
-.seg button{border:0;background:transparent;padding:5px 12px;border-radius:7px;cursor:pointer;color:var(--muted);font-weight:500;white-space:nowrap}
-.seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
-.grow{flex:1}
-.btn{border:1px solid var(--line);background:var(--paper);padding:6px 11px;border-radius:8px;cursor:pointer;white-space:nowrap}
-.btn:hover{border-color:var(--muted)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:500}
-.btn.warn{color:var(--bad)}
-.btn:disabled{opacity:.45;cursor:default}
-select,input[type=text],textarea{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:6px 9px;min-width:0}
-#lib{max-width:220px}
-
-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(250px,340px) minmax(0,1fr) minmax(250px,310px);gap:16px;padding:16px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;display:flex;flex-direction:column;gap:14px;min-height:0}
-.stage{container-type:size;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
-#grid{width:min(100cqw,100cqh);height:min(100cqw,100cqh);touch-action:none;user-select:none;-webkit-user-select:none;display:block}
-
-h1{font-size:26px;line-height:1.25;margin:0;text-wrap:balance;font-weight:600}
-.byline{color:var(--muted);font-size:14px;margin-top:4px}
-.rules{font-size:18px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-.rules:empty::before{content:"규칙 설명이 아직 없습니다. 문제 만들기에서 적어 주세요.";color:var(--muted);font-size:15px}
-.label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-bottom:5px;display:block}
-.field{display:flex;flex-direction:column}
-.field textarea{min-height:170px;resize:vertical;line-height:1.55}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.hint{font-size:13px;color:var(--muted);margin:0}
-.check{display:flex;gap:7px;align-items:center;cursor:pointer}
-hr{border:0;border-top:1px solid var(--line);margin:0;width:100%}
-
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pad button{aspect-ratio:1.25;border:1px solid var(--line);background:var(--paper);border-radius:10px;font-family:var(--font-num);font-size:26px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative}
-.pad button:hover{border-color:var(--accent)}
-.pad[data-im="digit"] button{color:var(--accent)}
-.pad[data-im="corner"] button{font-size:15px;align-items:flex-start;justify-content:flex-start;padding:7px 10px}
-.pad[data-im="center"] button{font-size:15px}
-.pad[data-im="color"] button{color:transparent}
-.pad[data-im="color"] button::after{content:"";position:absolute;inset:18%;border-radius:6px;background:var(--sw);opacity:.75}
-.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.modes button{border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:7px 2px;cursor:pointer;font-size:13px;line-height:1.25}
-.modes button kbd{display:block;font-family:var(--font-num);font-size:11px;color:var(--muted)}
-.modes button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
-.modes button[aria-pressed="true"] kbd{color:inherit;opacity:.8}
-.timer{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:24px;font-weight:500;min-width:74px}
-#status{font-size:14px;min-height:42px;padding:9px 11px;border-radius:9px;background:var(--soft)}
-#status.ok{background:color-mix(in srgb,#2fa55a 22%,var(--panel))}
-#status.no{background:color-mix(in srgb,var(--bad) 20%,var(--panel))}
-.sw{width:28px;height:28px;border-radius:7px;border:2px solid transparent;cursor:pointer;padding:0;background:var(--c)}
-.sw[aria-pressed="true"]{border-color:var(--ink)}
-.sw.none{background:var(--paper);border:1px dashed var(--muted);font-size:12px}
-.chip{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:4px 9px;cursor:pointer;font-family:var(--font-num);min-width:34px}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-details summary{cursor:pointer;color:var(--muted);font-size:13px}
-details ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--muted)}
-kbd{font-family:var(--font-num);font-size:12px}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:1px solid var(--border);background:var(--paper);color:var(--ink);border-radius:9px;padding:9px 12px;transition:.15s}
+button:hover{border-color:#7a9a88;background:#edf2eb}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #8ab7a4;outline-offset:2px}
+button.active,button.primary{background:var(--green);color:#fff;border-color:var(--green)}
+button:disabled{opacity:.35;cursor:default}
 [hidden]{display:none!important}
-body.focus header{display:none}
+
+header{min-height:82px;display:flex;align-items:center;justify-content:space-between;max-width:1600px;margin:auto;padding:0 38px;border-bottom:1px solid var(--border);gap:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{display:grid;grid-template-columns:repeat(3,5px);gap:3px;background:var(--green);padding:12px;border-radius:12px}
+.brand-mark i{height:5px;width:5px;background:#d6e4d1;border-radius:1px}
+.brand-mark i:nth-child(3n){opacity:.45}
+.brand strong{font-size:19px;font-weight:650;letter-spacing:-.6px;white-space:nowrap}
+.brand small{display:block;font-size:10px;letter-spacing:2.4px;color:var(--muted);margin-top:4px;white-space:nowrap}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;padding:10px 0}
+.header-actions button,.header-actions select{font-size:11px}
+.header-actions select{border:1px solid var(--border);border-radius:9px;padding:9px 10px;background:var(--paper);color:var(--ink);max-width:190px}
+.saved{font-size:11px;color:var(--muted);margin-right:6px;white-space:nowrap}
+.saved::before{content:"●";color:#6c9476;margin-right:6px}
+
+.workspace{display:grid;grid-template-columns:minmax(0,2fr) minmax(290px,1fr);max-width:1480px;margin:auto;min-height:calc(100vh - 82px)}
+.left{padding:25px 32px 20px;border-right:1px solid var(--border);min-width:0}
+.board-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;gap:10px;min-height:34px}
+.eyebrow{font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:650}
+.segmented{display:flex;background:#e7e9e1;border-radius:9px;padding:3px;gap:3px}
+.segmented button{border:0;background:none;padding:6px 13px;font-size:12px}
+.segmented button.active{background:var(--paper);box-shadow:0 1px 4px rgba(36,55,47,.082);color:var(--ink)}
+.board-wrap{width:min(100%,calc(100vh - 300px));min-width:340px;max-width:790px;margin:0 auto;aspect-ratio:1}
+#grid{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+#grid text{font-family:var(--font);pointer-events:none;text-anchor:middle;dominant-baseline:central}
+.toolbar{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;margin:6px 0 12px}
+.toolbar button{font-size:12px;padding:8px 12px}
+.toolbar .divider{width:1px;height:23px;background:var(--border);margin:0 3px}
+.toolbar.sub{margin:-4px 0 12px;font-size:12px;color:var(--muted)}
+.timer{font-variant-numeric:tabular-nums;font-size:15px;color:var(--ink);min-width:48px;text-align:center}
+.check{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.check input{accent-color:var(--green)}
+.swatches{display:none;justify-content:center;gap:7px;margin-bottom:10px;flex-wrap:wrap}
+.swatches.show{display:flex}
+.swatch{width:26px;height:26px;border-radius:50%;padding:0;background:var(--c)}
+.swatch:hover{background:var(--c)}
+.swatch.active{outline:2px solid var(--green);outline-offset:2px}
+.digitbar{display:flex;justify-content:center;gap:5px}
+.digitbar button{font-size:21px;width:42px;height:45px;padding:0;border-radius:8px}
+.digitbar button:last-child{font-size:16px;width:55px}
+.hint{text-align:center;font-size:11px;color:var(--muted);margin:13px 0 0;line-height:1.7}
+
+.side{padding:34px 32px;display:flex;flex-direction:column;gap:24px;min-width:0}
+.issue{display:flex;align-items:center;gap:9px}
+.issue .line{height:1px;flex:1;background:var(--border)}
+h1{font-size:34px;letter-spacing:-1.7px;font-weight:580;line-height:1.3;margin:13px 0 10px;overflow-wrap:anywhere;text-wrap:balance}
+.author{color:var(--muted);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.read-view{display:flex;flex-direction:column;gap:24px}
+.rule-block{background:var(--paper);padding:23px 24px;border:1px solid var(--border);border-radius:13px;min-height:220px}
+.section-label{font-size:11px;font-weight:650;letter-spacing:1px;margin-bottom:17px;display:flex;justify-content:space-between}
+.section-label span:last-child{color:var(--muted)}
+.rule-text{font-size:15px;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere}
+.rule-text:empty::before{content:"편집 모드에서 문제의 규칙을 적어주세요.";color:var(--muted)}
+.note{padding:0 2px;color:var(--muted);font-size:12px;line-height:1.8}
+.note b{color:var(--green);font-weight:600}
+.side-bottom{margin-top:auto;padding-top:20px;border-top:1px solid var(--border);font-size:10px;letter-spacing:1.6px;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
+.editor{display:none}
+.editing .editor{display:block}
+.editing .read-view{display:none}
+.editor label.f{font-size:11px;color:var(--muted);display:block;margin:12px 0 5px}
+.editor input[type=text],.editor textarea,.editor select{border:1px solid var(--border);border-radius:7px;padding:10px;background:var(--paper);color:var(--ink)}
+.editor input.w,.editor textarea{width:100%}
+textarea{resize:vertical;line-height:1.7}
+.constraint-tools{border-top:1px solid var(--border);margin-top:17px;padding-top:13px}
+.tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;align-items:center}
+.constraint-tools button{font-size:11px;padding:7px 9px}
+.tool-note{font-size:11px;color:var(--muted);line-height:1.8;margin-top:9px}
+.sub-label{font-size:11px;color:var(--muted);margin:13px 0 0}
+.constraint-tools .swatch{padding:0}
+.sq{border-radius:7px!important}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(100px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:10px;font-size:13px;transition:.2s;z-index:30;max-width:90vw;opacity:0}
+.toast.visible{transform:translateX(-50%);opacity:1}
+dialog{border:1px solid var(--border);border-radius:16px;padding:28px;background:var(--paper);color:var(--ink);width:min(480px,90vw);box-shadow:0 20px 90px rgba(24,57,43,.145)}
+dialog::backdrop{background:rgba(23,47,41,.333)}
+dialog h2{font-size:21px;margin:0 0 12px}
+dialog p{font-size:13px;color:var(--muted);line-height:1.7}
+dialog textarea{padding:10px;border:1px solid var(--border);border-radius:7px;width:100%;margin:7px 0 4px;background:#fff;color:var(--ink);font-family:ui-monospace,Menlo,monospace;font-size:12px}
+dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+dialog .row button{font-size:13px}
+
+.recording header,.recording .board-heading,.recording .toolbar,.recording .digitbar,.recording .hint,.recording .note,.recording .side-bottom,.recording .swatches{display:none}
+.recording .workspace{min-height:100vh}
+.recording .board-wrap{width:min(100%,calc(100vh - 65px));max-width:none}
+.recording .left{display:flex;align-items:center;padding:22px}
+.recording .side{padding-top:70px}
+.exit-record{display:none;position:fixed;right:15px;bottom:12px;font-size:10px;opacity:.25}
+.recording .exit-record{display:block}
+.exit-record:hover{opacity:1}
 body.viewer .studio-only{display:none!important}
 
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:20px;width:min(560px,calc(100vw - 32px))}
-dialog::backdrop{background:rgba(10,15,20,.5)}
-dialog h2{margin:0 0 8px;font-size:18px}
-dialog textarea{width:100%;height:150px;font-family:ui-monospace,Menlo,monospace;font-size:12px;margin:10px 0}
-
-/* grid drawing */
-#grid text{font-family:var(--font-num);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+/* board */
 .g-paper{fill:var(--paper)}
-.g-thin{stroke:var(--line);stroke-width:2;fill:none}
-.g-thick{stroke:var(--ink);stroke-width:6;fill:none;stroke-linecap:square}
-.g-given{fill:var(--ink);font-size:62px;font-weight:500}
-.g-val{fill:var(--accent);font-size:62px;font-weight:500}
-.g-pm{fill:var(--accent);font-size:25px}
-.g-out{fill:var(--ink);font-weight:500}
-.g-sel{fill:var(--sel);fill-opacity:.42;stroke:var(--sel);stroke-width:5}
-.g-bad{fill:var(--bad);fill-opacity:.3}
-.g-diag{stroke:var(--muted);stroke-width:3;stroke-dasharray:2 9;stroke-linecap:round;opacity:.8}
-.g-cage{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:9 7;fill:none}
-.g-cagesum{fill:var(--ink);font-size:22px;font-weight:500;text-anchor:start!important;dominant-baseline:hanging!important;paint-order:stroke;stroke:var(--paper);stroke-width:7}
-.g-outbox{fill:var(--paper);fill-opacity:.5;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 6}
-.g-thermo{stroke:var(--muted);stroke-opacity:.45;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:26}
-.g-bulb{fill:var(--muted);fill-opacity:.45}
-.g-arrow{stroke:var(--muted);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.g-cline{fill:none;stroke-width:15;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:.6}
-.g-wdot{fill:var(--paper);stroke:var(--ink);stroke-width:3}
-.g-bdot{fill:var(--ink);stroke:var(--ink);stroke-width:3}
-.g-mtxt{fill:var(--ink);font-size:32px;font-weight:600;paint-order:stroke;stroke:var(--paper);stroke-width:9;stroke-linejoin:round}
-.g-ctxt{fill:var(--ink);font-size:20px;font-weight:500}
-.g-ring{fill:none;stroke:var(--muted);stroke-width:3}
-.g-sq{fill:var(--muted);fill-opacity:.3}
+.g-thin{stroke:#c8cec4;stroke-width:1.4;fill:none}
+.g-thick{stroke:#34473d;stroke-width:4.3;fill:none;stroke-linecap:square}
+.g-given{fill:#283a30;font-size:60px;font-weight:580}
+.g-val{fill:#286d9c;font-size:60px;font-weight:430}
+.g-pm{fill:#286d9c;font-size:24px}
+.g-out{fill:#344b3d;font-size:37px}
+.g-oarrow{stroke:#657d6c;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.g-plus{fill:#b2bead;font-size:30px}
+.g-outbox{fill:#e9ede4;stroke:#d7dfd2;stroke-width:1.6;stroke-dasharray:5 7}
+.g-sel{fill:#729c89;fill-opacity:.2}
+.g-selout{fill:#729c89;fill-opacity:.25;stroke:#729c89;stroke-width:2.5}
+.g-bad{fill:#e9a79c;fill-opacity:.5}
+.g-diag{stroke:#9aa69c;stroke-width:2.5;stroke-dasharray:2 9;stroke-linecap:round}
+.g-cage{stroke:#687773;stroke-width:2.2;stroke-dasharray:7 5;fill:none}
+.g-cagesum{fill:#35473e;font-size:20px;text-anchor:start!important;dominant-baseline:hanging!important;paint-order:stroke;stroke:var(--paper);stroke-width:6}
+.g-thermo{stroke:#c3cbc4;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:33}
+.g-bulb{fill:#c3cbc4}
+.g-arrow{stroke:#8a9890;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.g-acirc{stroke:#8a9890;stroke-width:5;fill:var(--paper)}
+.g-cline{fill:none;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.g-wdot{fill:var(--paper);stroke:#34473d;stroke-width:3}
+.g-bdot{fill:#34473d;stroke:#34473d;stroke-width:3}
+.g-mtxt{fill:#283a30;font-size:30px;font-weight:600;paint-order:stroke;stroke:var(--paper);stroke-width:9;stroke-linejoin:round}
+.g-ctxt{fill:#283a30;font-size:20px;font-weight:500}
+.g-ring{fill:none;stroke:#9aa69c;stroke-width:3}
+.g-sq{fill:#c3cbc4;fill-opacity:.7}
 
 @media (max-width:900px){
-  body{height:auto;min-height:100%}
-  main{grid-template-columns:1fr;padding:12px}
-  .stage{container-type:inline-size;order:-1}
-  #grid{width:100cqw;height:100cqw}
-  .panel{overflow:visible}
+  header{padding:0 18px}
+  .saved{display:none}
+  .left{padding:20px 12px}
+  .side{padding:25px 20px}
+  h1{font-size:28px}
+  .workspace{grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr)}
+  .board-wrap{min-width:0}
+  .toolbar button{padding:7px 9px}
+  .digitbar button{width:34px;height:40px}
 }
-@media (prefers-reduced-motion:no-preference){.btn,.pad button,.seg button{transition:border-color .12s,background .12s}}
+@media (max-width:650px){
+  header{flex-wrap:wrap;padding:15px}
+  .brand strong{font-size:17px}
+  .header-actions{justify-content:flex-start;padding:0}
+  .workspace{display:block}
+  .left{border-right:0;border-bottom:1px solid var(--border)}
+  .board-wrap{width:100%;max-width:600px}
+  .side{padding:25px}
+  .recording .workspace{display:block}
+  .recording .side{padding-top:20px}
+  .digitbar button{width:8vw;max-width:42px}
+}
+@media (prefers-reduced-motion:reduce){button,.toast{transition:none}}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">스도쿠 <b>스튜디오</b></div>
-  <div class="seg studio-only" role="group" aria-label="화면">
-    <button id="m-solve" aria-pressed="true">풀이</button>
-    <button id="m-edit" aria-pressed="false">문제 만들기</button>
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div><strong>스도쿠 스튜디오</strong><small>ONE PUZZLE, ONE DISCOVERY.</small></div>
   </div>
-  <select id="lib" class="studio-only" aria-label="저장된 문제"></select>
-  <button class="btn studio-only" id="b-new">새 문제</button>
-  <button class="btn studio-only" id="b-dup">복제</button>
-  <button class="btn warn studio-only" id="b-del">삭제</button>
-  <div class="grow"></div>
-  <button class="btn studio-only" id="b-code">문제 코드</button>
-  <button class="btn" id="b-full">전체 화면</button>
+  <div class="header-actions">
+    <span class="saved studio-only">이 브라우저에 자동 저장</span>
+    <select id="lib" class="studio-only" aria-label="저장된 문제"></select>
+    <button class="studio-only" id="b-new">새 문제</button>
+    <button class="studio-only" id="b-dup">복제</button>
+    <button class="studio-only" id="b-del">삭제</button>
+    <button class="studio-only" id="b-code">문제 코드</button>
+    <button class="primary" id="b-rec">◉ 촬영 화면</button>
+  </div>
 </header>
 
-<main>
-  <section class="panel" id="left">
-    <div id="info-view">
-      <h1 id="v-title"></h1>
-      <div class="byline" id="v-author"></div>
+<main class="workspace">
+  <section class="left">
+    <div class="board-heading">
+      <span class="eyebrow">THE SOLVING BOARD</span>
+      <div class="segmented studio-only"><button id="m-solve" class="active">풀이</button><button id="m-edit">문제 편집</button></div>
     </div>
-    <div class="rules" id="v-rules"></div>
-
-    <div id="info-edit" hidden style="display:flex;flex-direction:column;gap:12px">
-      <div class="field"><label class="label" for="e-title">제목</label><input type="text" id="e-title"></div>
-      <div class="field"><label class="label" for="e-author">출제자 · 출처</label><input type="text" id="e-author" placeholder="예: 직접 출제 / WSC 2019 연습문제"></div>
-      <div class="field"><label class="label" for="e-rules">규칙 설명</label><textarea id="e-rules" placeholder="영상에서 보여 줄 규칙을 적습니다."></textarea></div>
-      <hr>
-      <div class="row">
-        <label class="label" for="e-size" style="margin:0">격자 크기</label>
-        <select id="e-size"><option value="4">4×4</option><option value="6">6×6</option><option value="8">8×8</option><option value="9">9×9</option></select>
-      </div>
-      <label class="check"><input type="checkbox" id="e-out"> 격자 바깥 힌트 칸 쓰기</label>
-      <label class="check"><input type="checkbox" id="e-diag"> 대각선 표시</label>
-      <hr>
-      <div class="row">
-        <button class="btn" id="b-setsol">지금 채운 숫자를 정답으로 저장</button>
-        <button class="btn" id="b-clrsol">정답 지우기</button>
-      </div>
-      <p class="hint" id="solinfo"></p>
+    <div class="board-wrap" id="stage"><svg id="grid" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="스도쿠 격자"></svg></div>
+    <div class="toolbar" id="modes">
+      <button data-im="digit" class="active">숫자 Z</button>
+      <button data-im="corner">모서리 후보 X</button>
+      <button data-im="center">중앙 후보 C</button>
+      <button data-im="color">색칠 V</button>
+      <span class="divider"></span>
+      <button id="b-undo" aria-label="되돌리기">↶</button>
+      <button id="b-redo" aria-label="다시 하기">↷</button>
+      <button id="b-restart">풀이 초기화</button>
     </div>
+    <div class="toolbar sub">
+      <span class="timer" id="timer">00:00</span>
+      <button id="b-tstart">시작</button>
+      <button id="b-treset">0으로</button>
+      <span class="divider"></span>
+      <button id="b-check">정답 확인</button>
+      <label class="check"><input type="checkbox" id="c-conf" checked> 중복 표시</label>
+    </div>
+    <div class="swatches" id="swatches"></div>
+    <div class="digitbar" id="pad"></div>
+    <p class="hint" id="hint"></p>
   </section>
 
-  <section class="stage" id="stage"><svg id="grid" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="스도쿠 격자"></svg></section>
+  <aside class="side">
+    <div class="issue"><span class="eyebrow">PUZZLE NOTES</span><span class="line"></span><span class="eyebrow" id="modeLabel">SOLVE</span></div>
 
-  <section class="panel" id="right">
-    <!-- solve -->
-    <div id="solve-ui" style="display:flex;flex-direction:column;gap:14px">
-      <div class="modes" id="modes">
-        <button data-im="digit" aria-pressed="true">숫자<kbd>Z</kbd></button>
-        <button data-im="corner" aria-pressed="false">모서리<kbd>X</kbd></button>
-        <button data-im="center" aria-pressed="false">가운데<kbd>C</kbd></button>
-        <button data-im="color" aria-pressed="false">색<kbd>V</kbd></button>
-      </div>
-      <div class="pad" id="pad" data-im="digit"></div>
-      <div class="row">
-        <button class="btn" id="b-del2">지우기</button>
-        <button class="btn" id="b-undo">되돌리기</button>
-        <button class="btn" id="b-redo">다시 하기</button>
-      </div>
-      <hr>
-      <div class="row">
-        <span class="timer" id="timer">00:00</span>
-        <button class="btn" id="b-tstart">시작</button>
-        <button class="btn" id="b-treset">0으로</button>
-      </div>
-      <div class="row">
-        <button class="btn primary" id="b-check">확인</button>
-        <button class="btn" id="b-restart">처음부터</button>
-      </div>
-      <label class="check"><input type="checkbox" id="c-conf" checked> 같은 숫자 충돌 표시</label>
-      <div id="status" role="status" aria-live="polite">칸을 고르고 숫자를 입력하세요.</div>
-      <button class="btn" id="b-focus">상단 메뉴 숨기기</button>
-      <details>
-        <summary>단축키</summary>
-        <ul>
-          <li>여러 칸 선택: 드래그, 또는 <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+클릭</li>
-          <li><kbd>Shift</kbd>+숫자: 모서리 표시 · <kbd>Ctrl</kbd>+숫자: 가운데 표시</li>
-          <li><kbd>Space</kbd>: 입력 방식 바꾸기 · 방향키: 칸 이동</li>
-          <li><kbd>⌘Z</kbd> 되돌리기 · <kbd>⇧⌘Z</kbd> 다시 하기 · <kbd>⌘A</kbd> 전체 선택</li>
-        </ul>
-      </details>
+    <div class="read-view">
+      <div><h1 id="v-title"></h1><div class="author" id="v-author"></div></div>
+      <div class="rule-block"><div class="section-label"><span>규칙</span><span>RULES</span></div><div class="rule-text" id="v-rules"></div></div>
+      <div class="note" id="note"><b>한 칸씩, 생각을 이어가세요.</b><br>후보는 직접 적고 지웁니다. 바깥 단서와 변형 표시는 ‘문제 편집’에서 준비할 수 있습니다.</div>
     </div>
 
-    <!-- edit -->
-    <div id="edit-ui" hidden style="display:flex;flex-direction:column;gap:14px">
-      <div class="seg" id="tools" role="group" aria-label="도구" style="align-self:flex-start;flex-wrap:wrap">
-        <button data-tool="select" aria-pressed="true">선택·숫자</button>
-        <button data-tool="line" aria-pressed="false">선</button>
-        <button data-tool="mark" aria-pressed="false">기호</button>
-        <button data-tool="erase" aria-pressed="false">지우개</button>
+    <div class="editor">
+      <label class="f" for="e-title">문제 제목</label><input type="text" class="w" id="e-title">
+      <label class="f" for="e-author">작가 · 출처</label><input type="text" class="w" id="e-author">
+      <label class="f" for="e-rules">규칙</label><textarea id="e-rules" rows="7"></textarea>
+
+      <div class="constraint-tools">
+        <span class="eyebrow">CONSTRAINT TOOLS</span>
+        <div class="tools" id="tools">
+          <button data-tool="select">기븐 입력</button>
+          <button data-tool="thermo">온도계</button>
+          <button data-tool="arrow">화살표</button>
+          <button data-tool="line">일반 선</button>
+          <button data-tool="whisper">위스퍼</button>
+          <button data-tool="renban">렌반</button>
+          <button data-tool="mark">점 · 기호</button>
+          <button data-tool="erase">표시 지우기</button>
+        </div>
+        <div class="tool-note" id="toolnote"></div>
+
+        <div id="opt-select">
+          <div id="out-opts">
+            <p class="sub-label">바깥 단서 화살표 방향</p>
+            <div class="tools" id="o-dir"></div>
+            <p class="sub-label">화살표가 가리킬 곳</p>
+            <div class="tools" id="o-tg">
+              <button data-tg="point">교점 (점)</button>
+              <button data-tg="edge">변</button>
+              <button data-tg="cell">칸 중심</button>
+            </div>
+            <div id="o-corner-wrap">
+              <p class="sub-label">인접한 칸의 어느 교점인가요?</p>
+              <div class="tools" id="o-corner">
+                <button data-cr="auto">자동</button>
+                <button data-cr="tl">왼쪽 위</button>
+                <button data-cr="tr">오른쪽 위</button>
+                <button data-cr="bl">왼쪽 아래</button>
+                <button data-cr="br">오른쪽 아래</button>
+              </div>
+            </div>
+          </div>
+          <p class="sub-label">킬러 케이지</p>
+          <div class="tools"><input type="text" id="cage-sum" placeholder="합" style="width:64px;padding:7px 9px;font-size:12px" inputmode="numeric"><button id="b-cage">선택한 칸 묶기</button></div>
+          <p class="sub-label">칸 배경색 (추가 영역, 홀짝 등)</p>
+          <div class="tools" id="shades"></div>
+          <p class="sub-label">직소 영역: 선택한 칸을 이 영역으로</p>
+          <div class="tools" id="regs"></div>
+        </div>
+
+        <div id="opt-line" hidden>
+          <p class="sub-label">일반 선의 색</p>
+          <div class="tools" id="lcolors"></div>
+        </div>
+
+        <div id="opt-mark" hidden>
+          <div class="tools" id="mshapes">
+            <button data-ms="wdot">흰 점</button>
+            <button data-ms="bdot">검은 점</button>
+            <button data-ms="txt">글자</button>
+            <button data-ms="circ">원</button>
+            <button data-ms="sq">사각형</button>
+          </div>
+          <p class="sub-label">글자 · 원 안에 넣을 내용</p>
+          <div class="tools"><input type="text" id="mark-text" maxlength="4" style="width:64px;padding:7px 9px;font-size:12px" value="X" aria-label="기호 내용"><span id="mpresets" class="tools" style="margin:0"></span></div>
+        </div>
       </div>
 
-      <div id="t-select" style="display:flex;flex-direction:column;gap:12px">
-        <p class="hint">칸을 고르고 숫자를 치면 주어진 숫자가 됩니다. 바깥 칸에는 숫자와 글자를 4자까지 넣을 수 있습니다.</p>
-        <div>
-          <span class="label">바깥 칸 화살표 (리틀 킬러 등)</span>
-          <div class="row" id="arrows"></div>
+      <div class="constraint-tools">
+        <span class="eyebrow">BOARD</span>
+        <div class="tools">
+          <label class="f" for="e-size" style="margin:0">격자 크기</label>
+          <select id="e-size" style="padding:6px 8px;font-size:12px"><option value="4">4×4</option><option value="6">6×6</option><option value="8">8×8</option><option value="9">9×9</option></select>
+          <label class="check" style="font-size:12px"><input type="checkbox" id="e-out"> 바깥 단서 칸</label>
+          <label class="check" style="font-size:12px"><input type="checkbox" id="e-diag"> 대각선</label>
         </div>
-        <hr>
-        <div>
-          <span class="label">킬러 케이지</span>
-          <div class="row"><input type="text" id="cage-sum" placeholder="합" style="width:70px" inputmode="numeric"><button class="btn" id="b-cage">선택한 칸 묶기</button></div>
+        <div class="tools">
+          <button id="b-paste">81자리 입력</button>
+          <button id="b-regreset">영역 기본값으로</button>
+          <button id="b-setsol">채운 숫자를 정답으로 저장</button>
+          <button id="b-clrsol">정답 지우기</button>
         </div>
-        <div>
-          <span class="label">칸 배경색 (추가 영역, 홀짝 등)</span>
-          <div class="row" id="shades"></div>
-        </div>
-        <div>
-          <span class="label">직소 영역: 선택한 칸을 이 영역으로</span>
-          <div class="row" id="regs"></div>
-          <div class="row" style="margin-top:8px"><button class="btn" id="b-regreset">기본 상자로 되돌리기</button></div>
-        </div>
+        <div class="tool-note" id="solinfo"></div>
       </div>
-
-      <div id="t-line" hidden style="display:flex;flex-direction:column;gap:12px">
-        <p class="hint">칸 가운데를 따라 끌어서 그립니다. 대각선도 됩니다.</p>
-        <div class="row" id="ltypes">
-          <button class="chip" data-lt="thermo" aria-pressed="true">온도계</button>
-          <button class="chip" data-lt="arrow" aria-pressed="false">화살표</button>
-          <button class="chip" data-lt="line" aria-pressed="false">색 선</button>
-        </div>
-        <div><span class="label">색 선의 색</span><div class="row" id="lcolors"></div></div>
-      </div>
-
-      <div id="t-mark" hidden style="display:flex;flex-direction:column;gap:12px">
-        <p class="hint">칸 가운데, 칸 사이 경계, 모서리 교차점 중 가까운 곳에 놓입니다. 같은 자리를 다시 누르면 지워집니다.</p>
-        <div class="row" id="mshapes">
-          <button class="chip" data-ms="wdot" aria-pressed="true">흰 점</button>
-          <button class="chip" data-ms="bdot" aria-pressed="false">검은 점</button>
-          <button class="chip" data-ms="txt" aria-pressed="false">글자</button>
-          <button class="chip" data-ms="circ" aria-pressed="false">원</button>
-          <button class="chip" data-ms="sq" aria-pressed="false">사각형</button>
-        </div>
-        <div>
-          <label class="label" for="mark-text">글자 · 원 안에 넣을 내용</label>
-          <div class="row"><input type="text" id="mark-text" maxlength="4" style="width:80px" value="X"><span id="mpresets" class="row"></span></div>
-        </div>
-      </div>
-
-      <div id="t-erase" hidden><p class="hint">선, 기호, 케이지, 배경색이 있는 자리를 누르면 하나씩 지워집니다.</p></div>
-
-      <hr>
-      <div class="row">
-        <button class="btn" id="b-undo2">되돌리기</button>
-        <button class="btn" id="b-redo2">다시 하기</button>
-      </div>
-      <p class="hint">바꾼 내용은 이 브라우저에 자동 저장됩니다. 다른 기기로 옮기거나 백업하려면 위의 문제 코드를 쓰세요.</p>
     </div>
-  </section>
+
+    <div class="side-bottom"><span>SUDOKU STUDIO</span><span id="sizeLabel"></span></div>
+  </aside>
 </main>
+
+<button class="exit-record" id="b-exitrec">촬영 화면 나가기</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <dialog id="dlg">
   <h2>문제 코드</h2>
-  <p class="hint">현재 문제를 글자 코드로 내보내거나, 받은 코드를 붙여 넣어 새 문제로 불러옵니다.</p>
-  <p class="hint">시청자에게 공개하려면 이 코드를 사이트 저장소의 <b>puzzles/ep-001.txt</b> 같은 파일로 저장하세요. 그러면 주소 끝에 <b>#ep-001</b>을 붙인 링크로 그 문제가 열립니다.</p>
-  <textarea id="code" spellcheck="false" aria-label="문제 코드"></textarea>
-  <p class="hint" id="code-msg" role="status"></p>
+  <p>현재 문제를 글자 코드로 내보내거나, 받은 코드를 붙여 넣어 새 문제로 불러옵니다.<br>시청자에게 공개하려면 이 코드를 사이트 저장소의 <b>puzzles/ep-001.txt</b> 같은 파일로 저장하세요. 주소 끝에 <b>#ep-001</b>을 붙인 링크로 그 문제가 열립니다.</p>
+  <textarea id="code" rows="6" spellcheck="false" aria-label="문제 코드"></textarea>
+  <p id="code-msg" role="status"></p>
   <div class="row">
-    <button class="btn primary" id="b-copy">현재 문제 코드 복사</button>
-    <button class="btn" id="b-import">붙여 넣은 코드 불러오기</button>
-    <div class="grow"></div>
-    <button class="btn" id="b-close">닫기</button>
+    <button id="b-close">닫기</button>
+    <button id="b-import">붙여 넣은 코드 불러오기</button>
+    <button class="primary" id="b-copy">현재 문제 코드 복사</button>
   </div>
+</dialog>
+
+<dialog id="pasteDlg">
+  <h2>클래식 문제 입력</h2>
+  <p>81자리 숫자를 붙여넣으세요. 빈칸은 0 또는 . 으로 적습니다. 주어진 숫자와 풀이가 새로 바뀝니다.</p>
+  <textarea id="paste-val" rows="5" spellcheck="false" aria-label="81자리 문제"></textarea>
+  <p id="paste-msg" role="status"></p>
+  <div class="row"><button id="b-pcancel">취소</button><button class="primary" id="b-papply">문제 적용</button></div>
 </dialog>
 
 <script>
 const SAMPLES=[{"v":1,"name":"기본 스도쿠","author":"예시 문제 (자동 생성)","rules":"각 가로줄, 세로줄, 굵은 선으로 둘러싸인 3×3 상자에 1부터 9까지의 숫자를 한 번씩 넣습니다.","size":9,"regions":[[0,0,0,1,1,1,2,2,2],[0,0,0,1,1,1,2,2,2],[0,0,0,1,1,1,2,2,2],[3,3,3,4,4,4,5,5,5],[3,3,3,4,4,4,5,5,5],[3,3,3,4,4,4,5,5,5],[6,6,6,7,7,7,8,8,8],[6,6,6,7,7,7,8,8,8],[6,6,6,7,7,7,8,8,8]],"given":[[0,0,0,0,0,9,0,0,6],[0,0,4,3,0,0,0,9,0],[0,0,7,8,0,0,0,1,0],[0,9,0,0,7,0,0,3,0],[0,0,3,2,0,5,1,0,0],[0,1,0,0,4,0,0,7,0],[0,4,0,0,0,2,6,0,0],[0,7,0,0,0,4,5,0,0],[6,0,0,7,0,0,0,0,0]],"outside":{},"showOutside":false,"diag":false,"cages":[],"lines":[],"marks":[],"shade":{},"solution":[[8,3,1,4,2,9,7,5,6],[5,6,4,3,1,7,8,9,2],[9,2,7,8,5,6,4,1,3],[4,9,6,1,7,8,2,3,5],[7,8,3,2,9,5,1,6,4],[2,1,5,6,4,3,9,7,8],[1,4,9,5,3,2,6,8,7],[3,7,8,9,6,4,5,2,1],[6,5,2,7,8,1,3,4,9]]},{"v":1,"name":"스카이스크래퍼 스도쿠","author":"예시 문제 (자동 생성)","rules":"기본 스도쿠 규칙을 따릅니다.\n\n각 숫자는 그 칸에 서 있는 건물의 높이입니다. 격자 바깥의 숫자는 그 방향에서 줄을 바라볼 때 보이는 건물의 수입니다. 높은 건물은 뒤에 있는 낮은 건물을 가립니다.","size":9,"regions":[[0,0,0,1,1,1,2,2,2],[0,0,0,1,1,1,2,2,2],[0,0,0,1,1,1,2,2,2],[3,3,3,4,4,4,5,5,5],[3,3,3,4,4,4,5,5,5],[3,3,3,4,4,4,5,5,5],[6,6,6,7,7,7,8,8,8],[6,6,6,7,7,7,8,8,8],[6,6,6,7,7,7,8,8,8]],"given":[[0,3,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,2],[0,0,0,0,0,0,0,5,0],[0,9,0,0,1,0,0,0,0],[0,4,7,0,2,3,0,0,0],[0,0,0,0,0,0,0,0,0],[0,6,0,0,0,1,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,4,0,0,0,8,0,0]],"outside":{"3,9":"3","1,9":"3","0,9":"3","9,7":"3","-1,6":"4","-1,3":"3","2,-1":"3","4,-1":"4","-1,1":"4","5,9":"4","6,-1":"2","-1,2":"4","-1,5":"5","-1,7":"2","-1,4":"2","-1,8":"2","9,2":"2","7,9":"3","5,-1":"4","1,-1":"4","6,9":"3"},"showOutside":true,"diag":false,"cages":[],"lines":[],"marks":[],"shade":{},"solution":[[9,3,6,7,5,2,1,8,4],[5,7,1,8,9,4,3,6,2],[4,8,2,1,3,6,7,5,9],[6,9,3,5,1,8,2,4,7],[1,4,7,6,2,3,5,9,8],[2,5,8,4,7,9,6,3,1],[8,6,5,2,4,1,9,7,3],[7,2,9,3,8,5,4,1,6],[3,1,4,9,6,7,8,2,5]]},{"v":1,"name":"크롭키 스도쿠 6×6","author":"예시 문제 (자동 생성)","rules":"각 가로줄, 세로줄, 굵은 선으로 둘러싸인 2×3 상자에 1부터 6까지의 숫자를 한 번씩 넣습니다.\n\n흰 점: 두 칸의 숫자가 연속합니다(차이 1).\n검은 점: 한쪽 숫자가 다른 쪽의 2배입니다.\n점이 없는 경계에서는 두 조건이 모두 성립하지 않습니다. 1과 2 사이에는 흰 점과 검은 점 어느 쪽이든 올 수 있습니다.","size":6,"regions":[[0,0,0,1,1,1],[0,0,0,1,1,1],[2,2,2,3,3,3],[2,2,2,3,3,3],[4,4,4,5,5,5],[4,4,4,5,5,5]],"given":[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],"outside":{},"showOutside":false,"diag":false,"cages":[],"lines":[],"marks":[{"x":2,"y":1,"shape":"bdot","text":""},{"x":4,"y":1,"shape":"wdot","text":""},{"x":6,"y":1,"shape":"wdot","text":""},{"x":7,"y":2,"shape":"wdot","text":""},{"x":10,"y":1,"shape":"wdot","text":""},{"x":11,"y":2,"shape":"wdot","text":""},{"x":1,"y":4,"shape":"bdot","text":""},{"x":3,"y":4,"shape":"wdot","text":""},{"x":10,"y":3,"shape":"wdot","text":""},{"x":9,"y":4,"shape":"wdot","text":""},{"x":4,"y":5,"shape":"bdot","text":""},{"x":6,"y":5,"shape":"wdot","text":""},{"x":7,"y":6,"shape":"wdot","text":""},{"x":9,"y":6,"shape":"wdot","text":""},{"x":2,"y":7,"shape":"bdot","text":""},{"x":3,"y":8,"shape":"bdot","text":""},{"x":5,"y":8,"shape":"wdot","text":""},{"x":8,"y":7,"shape":"bdot","text":""},{"x":7,"y":8,"shape":"wdot","text":""},{"x":11,"y":8,"shape":"wdot","text":""},{"x":8,"y":9,"shape":"bdot","text":""},{"x":9,"y":10,"shape":"wdot","text":""},{"x":11,"y":10,"shape":"wdot","text":""},{"x":2,"y":11,"shape":"wdot","text":""},{"x":4,"y":11,"shape":"bdot","text":""},{"x":6,"y":11,"shape":"wdot","text":""},{"x":10,"y":11,"shape":"bdot","text":""}],"shade":{},"solution":[[6,3,4,5,1,2],[2,5,1,6,4,3],[4,6,3,2,5,1],[1,2,5,3,6,4],[3,1,6,4,2,5],[5,4,2,1,3,6]]}];
 const LS_KEY='sudoku-studio-v1';
 const BOX={4:[2,2],6:[2,3],8:[2,4],9:[3,3]};
-const SOLVE_COLORS=['#b8c0c8','#6b7480','#f08a8a','#f5b461','#f2dc5d','#8fd18a','#7cc7e8','#8e9df0','#d59be6'];
-const SHADE_COLORS=['#8a96a3','#4f8ef0','#49b56a','#f0c02e','#ee6a6a','#b06ae0'];
-const LINE_COLORS=['#3fae5a','#a35bd6','#3d7fe0','#f08c2e','#8a96a3','#e05252'];
+const SOLVE_COLORS=['#f5e3ac','#cde4c9','#bcdde8','#e0cdec','#f0c8bd','#dce0e4','#f3d1e0','#c9d3f0','#e6dcc3'];
+const SHADE_COLORS=['#dce0e4','#bcdde8','#cde4c9','#f5e3ac','#f0c8bd','#e0cdec'];
+const OLD_LINE_COLORS=['#3fae5a','#a35bd6','#3d7fe0','#f08c2e','#8a96a3','#e05252'];
+const LINE_CHOICES=['#adb5b0','#9cc3e0','#ecc08f','#e3a39b','#b9a7e0','#8fc7b8'];
+const TOOL_LINE={thermo:['thermo',null],arrow:['arrow',null],line:['line',null],whisper:['line','#81b696'],renban:['line','#d6a9cd']};
+const DIRS={'↘':[1,1],'↙':[-1,1],'↗':[1,-1],'↖':[-1,-1],'↓':[0,1],'↑':[0,-1],'→':[1,0],'←':[-1,0]};
+const TOOL_NOTES={
+  select:'보드 안: 칸을 고르고 숫자를 입력합니다.<br>보드 바깥: 칸을 누르고 숫자나 글자를 입력한 뒤 화살표를 고릅니다.',
+  thermo:'둥근 끝에서 시작해 칸 중심을 따라 끌어서 그립니다. 대각선도 됩니다.',
+  arrow:'원이 놓일 칸에서 시작해 끌어서 그립니다.',
+  line:'칸 중심을 따라 끌어서 그립니다. 아래에서 색을 고를 수 있습니다.',
+  whisper:'초록 선입니다. 칸 중심을 따라 끌어서 그립니다.',
+  renban:'분홍 선입니다. 칸 중심을 따라 끌어서 그립니다.',
+  mark:'칸 중심, 칸 사이 변, 교점 중 가까운 곳에 놓입니다. 같은 자리를 다시 누르면 지워집니다.',
+  erase:'선, 기호, 케이지, 배경색이 있는 자리를 누르면 하나씩 지워집니다.'
+};
 const $=id=>document.getElementById(id);
 const svg=$('grid');
 const K=(r,c)=>r+','+c;
@@ -314,12 +363,12 @@ const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 /* ---------- data ---------- */
 function defaultRegions(n){const [br,bc]=BOX[n];return Array.from({length:n},(_,r)=>Array.from({length:n},(_,c)=>Math.floor(r/br)*(n/bc)+Math.floor(c/bc)));}
-function blankPuzzle(n){return {v:1,name:'새 문제',author:'',rules:'',size:n,regions:defaultRegions(n),
-  given:Array.from({length:n},()=>Array(n).fill(0)),outside:{},showOutside:false,diag:false,cages:[],lines:[],marks:[],shade:{},solution:null};}
+function blankPuzzle(n){return {v:1,name:'새로운 한 문제',author:'',rules:'',size:n,regions:defaultRegions(n),
+  given:Array.from({length:n},()=>Array(n).fill(0)),outside:{},showOutside:true,diag:false,cages:[],lines:[],marks:[],shade:{},solution:null};}
 function blankSolve(n){const m=f=>Array.from({length:n},()=>Array.from({length:n},f));
   return {val:m(()=>0),corner:m(()=>[]),center:m(()=>[]),color:m(()=>0)};}
 function normalize(p){
-  const n=BOX[p&&p.size]?p.size:9, b=blankPuzzle(n), q=Object.assign(b,p||{});
+  const n=BOX[p&&p.size]?p.size:9, q=Object.assign(blankPuzzle(n),p||{});
   q.size=n;
   const okGrid=g=>Array.isArray(g)&&g.length===n&&g.every(r=>Array.isArray(r)&&r.length===n);
   if(!okGrid(q.given))q.given=blankPuzzle(n).given;
@@ -327,6 +376,11 @@ function normalize(p){
   if(q.solution&&!okGrid(q.solution))q.solution=null;
   for(const k of ['cages','lines','marks'])if(!Array.isArray(q[k]))q[k]=[];
   for(const k of ['outside','shade'])if(!q[k]||typeof q[k]!=='object')q[k]={};
+  for(const k in q.outside){let o=q.outside[k];if(typeof o==='string')o={t:o};
+    if(!o||typeof o!=='object'){delete q.outside[k];continue;}
+    o.t=String(o.t||'');if(!DIRS[o.dir])delete o.dir;if(!['point','edge','cell'].includes(o.tg))delete o.tg;
+    if(!['tl','tr','bl','br'].includes(o.corner))delete o.corner;
+    if(!o.t&&!o.dir)delete q.outside[k];else q.outside[k]=o;}
   q.name=String(q.name||'제목 없음');q.author=String(q.author||'');q.rules=String(q.rules||'');
   return q;
 }
@@ -335,9 +389,9 @@ function okSolve(s,n){return s&&['val','corner','center','color'].every(k=>Array
 let lib={items:[],cur:0};
 let P,S,N;
 let sel=[],mode='solve',inputMode='digit',tool='select';
-let lineType='thermo',lineColor=0,markShape='wdot';
+let lineColor=LINE_CHOICES[0],markShape='wdot';
 let undoStack=[],redoStack=[];
-let showConf=true,draft=null,drag=null;
+let showConf=true,draft=null,drag=null,viewer=null;
 let tSec=0,tRun=false,tInt=null;
 
 function loadLib(){
@@ -353,14 +407,13 @@ function openItem(i){
   sel=[];undoStack=[];redoStack=[];draft=null;
   persist();syncAll();
 }
-let viewer=null;
 function persist(){
   if(viewer){try{localStorage.setItem('sudoku-studio-play-'+viewer.id,JSON.stringify(S));}catch(e){}return;}
   const it=lib.items[lib.cur];it.p=P;it.s=S;
   try{localStorage.setItem(LS_KEY,JSON.stringify(lib));}catch(e){}
 }
 const snap=()=>JSON.stringify({P,S});
-function restore(j){const d=JSON.parse(j);P=d.P;S=d.S;N=P.size;sel=sel.filter(k=>{const [r,c]=k.split(',').map(Number);return inGrid(r,c)||(P.showOutside&&inRing(r,c));});}
+function restore(j){const d=JSON.parse(j);P=d.P;S=d.S;N=P.size;sel=sel.filter(k=>{const [r,c]=parse(k);return inGrid(r,c)||(P.showOutside&&inRing(r,c));});}
 function pushUndo(){undoStack.push(snap());if(undoStack.length>300)undoStack.shift();redoStack=[];}
 function change(fn){pushUndo();fn();persist();render();}
 function undo(){if(!undoStack.length)return;redoStack.push(snap());restore(undoStack.pop());persist();syncAll();}
@@ -369,13 +422,35 @@ function redo(){if(!redoStack.length)return;undoStack.push(snap());restore(redoS
 /* ---------- geometry ---------- */
 const inGrid=(r,c)=>r>=0&&c>=0&&r<N&&c<N;
 const inRing=(r,c)=>r>=-1&&c>=-1&&r<=N&&c<=N&&!inGrid(r,c);
-const margin=()=>P.showOutside?100:10;
+const margin=()=>P.showOutside?100:8;
 function svgPt(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse());}
 function cellOf(q){return [Math.floor(q.y/100),Math.floor(q.x/100)];}
 function nearCenter(q,r,c){return Math.hypot(q.x-(c*100+50),q.y-(r*100+50))<44;}
 const parse=k=>k.split(',').map(Number);
 const selIsOutside=()=>sel.length===1&&!inGrid(...parse(sel[0]));
 const digitAt=(r,c)=>P.given[r][c]||S.val[r][c];
+const lineColorOf=L=>typeof L.color==='number'?OLD_LINE_COLORS[L.color]:(L.color||LINE_CHOICES[0]);
+
+function autoCorner(r,c,dx,dy){
+  if((r<0||r>=N)&&(c<0||c>=N))return (r<0?'t':'b')+(c<0?'l':'r');
+  if(r<0)return 't'+(dx>0?'r':'l');
+  if(r>=N)return 'b'+(dx>0?'r':'l');
+  return (dy>0?'b':'t')+(c<0?'l':'r');
+}
+function outGeo(r,c,o){
+  const [dx,dy]=DIRS[o.dir],W=N*100,cc=Math.max(0,Math.min(N-1,c)),rr=Math.max(0,Math.min(N-1,r));
+  const cornerCell=(r<0||r>=N)&&(c<0||c>=N);
+  let tg=o.tg||'cell';if(tg==='edge'&&cornerCell)tg='point';
+  let tx=cc*100+50,ty=rr*100+50;
+  if(tg==='point'){const cr=o.corner||autoCorner(r,c,dx,dy);tx=cc*100+(cr[1]==='r'?100:0);ty=rr*100+(cr[0]==='b'?100:0);}
+  else if(tg==='edge'){if(r<0)ty=0;else if(r>=N)ty=W;else if(c<0)tx=0;else tx=W;}
+  const exits=[];if(dx)exits.push(dx>0?tx:W-tx);if(dy)exits.push(dy>0?ty:W-ty);
+  let len=Math.min(183,Math.max(0,Math.min(...exits))+40);
+  if(dx>0)len=Math.min(len,tx+86);if(dx<0)len=Math.min(len,W+86-tx);if(dy>0)len=Math.min(len,ty+86);if(dy<0)len=Math.min(len,W+86-ty);
+  const x1=tx-dx*len,y1=ty-dy*len;let x2=tx,y2=ty;
+  if(tg!=='cell'){const h=Math.hypot(dx,dy),gap=9;x2-=dx/h*gap;y2-=dy/h*gap;}
+  return {x1,y1,x2,y2};
+}
 
 /* ---------- conflicts ---------- */
 function conflicts(){
@@ -391,7 +466,7 @@ function conflicts(){
 
 /* ---------- render ---------- */
 function cagePath(cells){
-  const set=new Set(cells.map(c=>K(c[0],c[1]))),has=(r,c)=>set.has(K(r,c)),I=7;let d='';
+  const set=new Set(cells.map(c=>K(c[0],c[1]))),has=(r,c)=>set.has(K(r,c)),I=8;let d='';
   for(const [r,c] of cells){const x0=c*100,y0=r*100,x1=x0+100,y1=y0+100;let a,b;
     if(!has(r-1,c)){a=has(r,c-1)?(has(r-1,c-1)?x0-I:x0):x0+I;b=has(r,c+1)?(has(r-1,c+1)?x1+I:x1):x1-I;d+=`M${a} ${y0+I}H${b}`;}
     if(!has(r+1,c)){a=has(r,c-1)?(has(r+1,c-1)?x0-I:x0):x0+I;b=has(r,c+1)?(has(r+1,c+1)?x1+I:x1):x1-I;d+=`M${a} ${y1-I}H${b}`;}
@@ -400,25 +475,24 @@ function cagePath(cells){
   }
   return d;
 }
+function headPath(x1,y1,x2,y2,size){
+  const ang=Math.atan2(y2-y1,x2-x1),h=t=>`M${x2.toFixed(1)} ${y2.toFixed(1)}L${(x2+Math.cos(ang+t)*size).toFixed(1)} ${(y2+Math.sin(ang+t)*size).toFixed(1)}`;
+  return h(2.62)+h(-2.62);
+}
 function lineSvg(L,preview){
   const pts=L.cells.map(([r,c])=>[c*100+50,r*100+50]);if(!pts.length)return '';
-  const op=preview?' opacity=".6"':'';
+  const op=preview?' opacity=".55"':'';
   const poly=p=>p.map((q,i)=>(i?'L':'M')+q[0]+' '+q[1]).join('');
-  if(L.type==='thermo')return `<g${op}><circle class="g-bulb" cx="${pts[0][0]}" cy="${pts[0][1]}" r="37"/>${pts.length>1?`<path class="g-thermo" d="${poly(pts)}"/>`:''}</g>`;
+  if(L.type==='thermo')return `<g${op}>${pts.length>1?`<path class="g-thermo" d="${poly(pts)}"/>`:''}<circle class="g-bulb" cx="${pts[0][0]}" cy="${pts[0][1]}" r="38"/></g>`;
   if(L.type==='arrow'){
-    let out=`<circle class="g-arrow" cx="${pts[0][0]}" cy="${pts[0][1]}" r="36"/>`;
-    if(pts.length>1){
-      const p=pts.map(q=>q.slice()),dx=p[1][0]-p[0][0],dy=p[1][1]-p[0][1],l=Math.hypot(dx,dy);
-      p[0]=[p[0][0]+dx/l*36,p[0][1]+dy/l*36];
-      const e=p[p.length-1],f=p[p.length-2],ang=Math.atan2(e[1]-f[1],e[0]-f[0]);
-      const h=t=>`M${e[0]} ${e[1]}L${(e[0]+Math.cos(ang+t)*24).toFixed(1)} ${(e[1]+Math.sin(ang+t)*24).toFixed(1)}`;
-      out+=`<path class="g-arrow" d="${poly(p)}${h(2.6)}${h(-2.6)}"/>`;
-    }
-    return `<g${op}>${out}</g>`;
+    let out='';
+    if(pts.length>1){const e=pts[pts.length-1],f=pts[pts.length-2];out+=`<path class="g-arrow" d="${poly(pts)}${headPath(f[0],f[1],e[0],e[1],22)}"/>`;}
+    return `<g${op}>${out}<circle class="g-acirc" cx="${pts[0][0]}" cy="${pts[0][1]}" r="40"/></g>`;
   }
   if(pts.length<2)return '';
-  return `<path class="g-cline"${op} stroke="${LINE_COLORS[L.color||0]}" d="${poly(pts)}"/>`;
+  return `<path class="g-cline"${op} stroke="${lineColorOf(L)}" d="${poly(pts)}"/>`;
 }
+const isCellShape=m=>m.x%2===1&&m.y%2===1&&(m.shape==='sq'||(m.shape==='circ'&&!m.text));
 function markSvg(m){
   const x=m.x*50,y=m.y*50,center=(m.x%2===1&&m.y%2===1);
   if(m.shape==='wdot')return `<circle class="g-wdot" cx="${x}" cy="${y}" r="12"/>`;
@@ -431,21 +505,37 @@ function markSvg(m){
   }
   return '';
 }
-const CORNER_POS=[[18,20],[82,20],[18,80],[82,80],[50,20],[50,80],[18,50],[82,50],[50,50]];
+const CORNER_POS=[[19,21],[50,21],[81,21],[19,50],[81,50],[19,79],[50,79],[81,79],[50,50]];
 function render(){
-  const M=margin(),W=N*100,o=[];
+  const M=margin(),W=N*100,o=[],ed=mode==='edit';
   svg.setAttribute('viewBox',`${-M} ${-M} ${W+2*M} ${W+2*M}`);
   o.push(`<rect class="g-paper" x="0" y="0" width="${W}" height="${W}"/>`);
-  for(const k in P.shade){const [r,c]=parse(k);if(inGrid(r,c))o.push(`<rect x="${c*100}" y="${r*100}" width="100" height="100" fill="${SHADE_COLORS[P.shade[k]]}" fill-opacity=".28"/>`);}
-  for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(S.color[r][c])o.push(`<rect x="${c*100}" y="${r*100}" width="100" height="100" fill="${SOLVE_COLORS[S.color[r][c]-1]}" fill-opacity=".6"/>`);
+  // outside boxes and labels
+  const arrows=[];
+  if(P.showOutside)for(let r=-1;r<=N;r++)for(let c=-1;c<=N;c++){
+    if(!inRing(r,c))continue;const k=K(r,c),cl=P.outside[k],x=c*100,y=r*100;
+    if(ed)o.push(`<rect class="g-outbox" x="${x+5}" y="${y+5}" width="90" height="90" rx="13"/>`);
+    if(sel.includes(k))o.push(`<rect class="g-selout" x="${x+5}" y="${y+5}" width="90" height="90" rx="13"/>`);
+    if(!cl){if(ed)o.push(`<text class="g-plus" x="${x+50}" y="${y+50}">+</text>`);continue;}
+    let lx=x+50,ly=y+52,anchor='middle';
+    if(cl.dir){
+      const g=outGeo(r,c,cl);arrows.push(g);
+      if(r<0){lx=g.x1;ly=Math.max(-M+22,g.y1-25);}
+      else if(r>=N){lx=g.x1;ly=Math.min(W+M-22,g.y1+27);}
+      else if(c<0){lx=Math.max(-M+6,g.x1-12);ly=g.y1+2;anchor='end';}
+      else{lx=Math.min(W+M-6,g.x1+12);ly=g.y1+2;anchor='start';}
+    }
+    const len=Array.from(cl.t).length;
+    if(cl.t)o.push(`<text class="g-out" x="${lx}" y="${ly}" style="text-anchor:${anchor}"${len>4?' font-size="23"':len>2?' font-size="30"':''}>${esc(cl.t)}</text>`);
+  }
+  for(const k in P.shade){const [r,c]=parse(k);if(inGrid(r,c))o.push(`<rect x="${c*100}" y="${r*100}" width="100" height="100" fill="${SHADE_COLORS[P.shade[k]]}"/>`);}
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(S.color[r][c])o.push(`<rect x="${c*100}" y="${r*100}" width="100" height="100" fill="${SOLVE_COLORS[S.color[r][c]-1]}"/>`);
   if(showConf)for(const k of conflicts()){const [r,c]=parse(k);o.push(`<rect class="g-bad" x="${c*100}" y="${r*100}" width="100" height="100"/>`);}
+  for(const k of sel){const [r,c]=parse(k);if(inGrid(r,c))o.push(`<rect class="g-sel" x="${c*100+1.5}" y="${r*100+1.5}" width="97" height="97"/>`);}
   if(P.diag)o.push(`<path class="g-diag" d="M0 0L${W} ${W}M${W} 0L0 ${W}"/>`);
   for(const L of P.lines)o.push(lineSvg(L));
   if(draft)o.push(lineSvg(draft,true));
-  for(const m of P.marks)if(m.x%2===1&&m.y%2===1&&(m.shape==='sq'||(m.shape==='circ'&&!m.text)))o.push(markSvg(m));
-  // outside boxes (edit only)
-  if(P.showOutside&&mode==='edit')for(let r=-1;r<=N;r++)for(let c=-1;c<=N;c++)if(inRing(r,c))o.push(`<rect class="g-outbox" x="${c*100+8}" y="${r*100+8}" width="84" height="84" rx="8"/>`);
-  for(const k of sel){const [r,c]=parse(k);o.push(`<rect class="g-sel" x="${c*100+3}" y="${r*100+3}" width="94" height="94"/>`);}
+  for(const m of P.marks)if(isCellShape(m))o.push(markSvg(m));
   // grid lines
   let thin='',thick='';
   for(let i=1;i<N;i++){thin+=`M${i*100} 0V${W}M0 ${i*100}H${W}`;}
@@ -454,28 +544,29 @@ function render(){
     if(r+1<N&&P.regions[r][c]!==P.regions[r+1][c])thick+=`M${c*100} ${(r+1)*100}h100`;
   }
   o.push(`<path class="g-thin" d="${thin}"/><path class="g-thick" d="${thick}"/><rect class="g-thick" x="0" y="0" width="${W}" height="${W}"/>`);
+  for(const g of arrows)o.push(`<path class="g-oarrow" d="M${g.x1.toFixed(1)} ${g.y1.toFixed(1)}L${g.x2.toFixed(1)} ${g.y2.toFixed(1)}${headPath(g.x1,g.y1,g.x2,g.y2,13)}"/>`);
   for(const cg of P.cages){
     o.push(`<path class="g-cage" d="${cagePath(cg.cells)}"/>`);
-    if(cg.sum){const t=cg.cells.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0];o.push(`<text class="g-cagesum" x="${t[1]*100+11}" y="${t[0]*100+11}">${esc(cg.sum)}</text>`);}
+    if(cg.sum){const t=cg.cells.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0];o.push(`<text class="g-cagesum" x="${t[1]*100+12}" y="${t[0]*100+12}">${esc(cg.sum)}</text>`);}
   }
-  for(const m of P.marks)if(!(m.x%2===1&&m.y%2===1&&(m.shape==='sq'||(m.shape==='circ'&&!m.text))))o.push(markSvg(m));
-  // digits
+  for(const m of P.marks)if(!isCellShape(m))o.push(markSvg(m));
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){
     const x=c*100,y=r*100,g=P.given[r][c],v=S.val[r][c];
-    if(g)o.push(`<text class="g-given" x="${x+50}" y="${y+54}">${g}</text>`);
-    else if(v)o.push(`<text class="g-val" x="${x+50}" y="${y+54}">${v}</text>`);
+    if(g)o.push(`<text class="g-given" x="${x+50}" y="${y+53}">${g}</text>`);
+    else if(v)o.push(`<text class="g-val" x="${x+50}" y="${y+53}">${v}</text>`);
     else{
       const cn=S.corner[r][c],ce=S.center[r][c];
       cn.forEach((d,i)=>{const p=CORNER_POS[i%9];o.push(`<text class="g-pm" x="${x+p[0]}" y="${y+p[1]}">${d}</text>`);});
-      if(ce.length)o.push(`<text class="g-pm" x="${x+50}" y="${y+52}" font-size="${Math.min(27,Math.floor(150/ce.length))}">${ce.join('')}</text>`);
+      if(ce.length)o.push(`<text class="g-pm" x="${x+50}" y="${y+52}" font-size="${Math.min(26,Math.floor(150/ce.length))}">${ce.join('')}</text>`);
     }
   }
-  if(P.showOutside)for(const k in P.outside){const t=P.outside[k];if(!t)continue;const [r,c]=parse(k);if(!inRing(r,c))continue;
-    o.push(`<text class="g-out" x="${c*100+50}" y="${r*100+53}" font-size="${t.length<=2?46:t.length===3?34:27}">${esc(t)}</text>`);}
   svg.innerHTML=o.join('');
+  $('b-undo').disabled=!undoStack.length;$('b-redo').disabled=!redoStack.length;
+  if(ed)syncOutOpts();
 }
 
 /* ---------- UI sync ---------- */
+const setActive=(sel_,fn)=>document.querySelectorAll(sel_).forEach(b=>b.classList.toggle('active',!!fn(b)));
 function syncLib(){$('lib').innerHTML=lib.items.map((it,i)=>`<option value="${i}"${i===lib.cur?' selected':''}>${esc(it.p.name||'제목 없음')}</option>`).join('');}
 function syncInfo(){
   $('v-title').textContent=P.name;$('v-author').textContent=P.author;$('v-rules').textContent=P.rules;
@@ -483,30 +574,43 @@ function syncInfo(){
   if(document.activeElement!==$('e-author'))$('e-author').value=P.author;
   if(document.activeElement!==$('e-rules'))$('e-rules').value=P.rules;
   $('e-size').value=N;$('e-out').checked=P.showOutside;$('e-diag').checked=P.diag;
-  $('solinfo').textContent=P.solution?'정답이 저장되어 있습니다. 풀이 화면의 확인 버튼이 정답과 비교합니다.':'저장된 정답이 없습니다. 확인 버튼은 행·열·영역 중복만 검사합니다.';
+  $('sizeLabel').textContent=`${N} × ${N} · YOUR OWN PACE`;
+  $('b-paste').hidden=N!==9;
+  $('solinfo').innerHTML=P.solution?'정답이 저장되어 있습니다. 정답 확인 버튼이 정답과 비교합니다.':'저장된 정답이 없습니다. 정답 확인 버튼은 행·열·영역 중복만 검사합니다.';
 }
 function syncPad(){
-  const cnt=inputMode==='color'?9:N;
-  $('pad').dataset.im=inputMode;
-  $('pad').innerHTML=Array.from({length:cnt},(_,i)=>`<button data-d="${i+1}" style="--sw:${SOLVE_COLORS[i]}" aria-label="${inputMode==='color'?'색 ':''}${i+1}">${i+1}</button>`).join('');
-  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.im===inputMode));
+  $('pad').innerHTML=Array.from({length:N},(_,i)=>`<button data-d="${i+1}">${i+1}</button>`).join('')+'<button data-d="0" aria-label="지우기">⌫</button>';
+  setActive('#modes [data-im]',b=>b.dataset.im===inputMode);
+  $('swatches').classList.toggle('show',inputMode==='color'&&mode==='solve');
 }
 function syncMode(){
   const ed=mode==='edit';
-  $('m-solve').setAttribute('aria-pressed',!ed);$('m-edit').setAttribute('aria-pressed',ed);
-  $('info-view').hidden=ed;$('v-rules').hidden=ed;$('info-edit').hidden=!ed;
-  $('solve-ui').hidden=ed;$('edit-ui').hidden=!ed;
-  document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));
-  for(const t of ['select','line','mark','erase'])$('t-'+t).hidden=t!==tool;
-  $('regs').innerHTML=Array.from({length:N},(_,i)=>`<button class="chip" data-reg="${i}">${i+1}</button>`).join('');
+  document.body.classList.toggle('editing',ed);
+  $('m-solve').classList.toggle('active',!ed);$('m-edit').classList.toggle('active',ed);
+  $('modeLabel').textContent=ed?'EDIT':'SOLVE';
+  setActive('#tools button',b=>b.dataset.tool===tool);
+  $('toolnote').innerHTML=TOOL_NOTES[tool];
+  $('opt-select').hidden=tool!=='select';$('opt-line').hidden=tool!=='line';$('opt-mark').hidden=tool!=='mark';
+  $('regs').innerHTML=Array.from({length:N},(_,i)=>`<button data-reg="${i}">${i+1}</button>`).join('');
+  $('hint').textContent=ed?'주어진 숫자를 입력하거나, 보드 바깥 + 를 눌러 단서를 추가하세요.':'칸 선택 후 숫자 입력 · 드래그 · Ctrl/⌘ + 클릭으로 여러 칸 선택 · ⌘Z 되돌리기';
+  if(viewer)$('note').innerHTML='<b>한 칸씩, 생각을 이어가세요.</b><br>후보는 직접 적고 지웁니다. 풀이는 이 브라우저에 자동 저장됩니다.';
+}
+function syncOutOpts(){
+  const on=tool==='select'&&selIsOutside();$('out-opts').hidden=!on;if(!on)return;
+  const o=P.outside[sel[0]]||{};
+  setActive('#o-dir button',b=>(b.dataset.dir||'')===(o.dir||''));
+  setActive('#o-tg button',b=>o.dir&&b.dataset.tg===(o.tg||'cell'));
+  $('o-corner-wrap').hidden=!(o.dir&&o.tg==='point');
+  setActive('#o-corner button',b=>b.dataset.cr===(o.corner||'auto'));
 }
 function syncAll(){syncLib();syncInfo();syncPad();syncMode();render();}
-function say(msg,cls){const s=$('status');s.textContent=msg;s.className=cls||'';}
+function say(msg){const t=$('toast');t.textContent=msg;t.classList.add('visible');clearTimeout(say.timer);say.timer=setTimeout(()=>t.classList.remove('visible'),3200);}
 
 /* ---------- actions ---------- */
 function enter(d,im){
   const cells=sel.map(parse).filter(([r,c])=>inGrid(r,c));if(!cells.length)return;
   if(im==='color'){
+    if(d<1||d>SOLVE_COLORS.length)return;
     const all=cells.every(([r,c])=>S.color[r][c]===d);
     change(()=>cells.forEach(([r,c])=>S.color[r][c]=all?0:d));return;
   }
@@ -525,7 +629,8 @@ function enter(d,im){
 function del(){
   const cells=sel.map(parse);if(!cells.length)return;
   if(mode==='edit'){
-    change(()=>cells.forEach(([r,c])=>{if(inGrid(r,c))P.given[r][c]=0;else{const k=K(r,c),t=Array.from(P.outside[k]||'');t.pop();if(t.length)P.outside[k]=t.join('');else delete P.outside[k];}}));return;
+    change(()=>cells.forEach(([r,c])=>{if(inGrid(r,c)){P.given[r][c]=0;return;}
+      const k=K(r,c),o=P.outside[k];if(!o)return;const t=Array.from(o.t);t.pop();o.t=t.join('');if(!o.t&&!o.dir)delete P.outside[k];}));return;
   }
   const g=cells.filter(([r,c])=>inGrid(r,c)&&!P.given[r][c]);
   if(g.some(([r,c])=>S.val[r][c]))change(()=>g.forEach(([r,c])=>S.val[r][c]=0));
@@ -534,11 +639,19 @@ function del(){
 }
 function editType(ch){
   if(tool!=='select'||!sel.length)return;
-  if(selIsOutside()){const k=sel[0];if(Array.from(P.outside[k]||'').length>=4)return;change(()=>P.outside[k]=(P.outside[k]||'')+ch);return;}
+  if(selIsOutside()){const k=sel[0],o=P.outside[k]||{t:''};if(Array.from(o.t).length>=6)return;change(()=>{o.t+=ch;P.outside[k]=o;});return;}
   const d=+ch;if(!(d>=1&&d<=N))return;
   const cells=sel.map(parse).filter(([r,c])=>inGrid(r,c));
   const all=cells.every(([r,c])=>P.given[r][c]===d);
   change(()=>cells.forEach(([r,c])=>{P.given[r][c]=all?0:d;S.val[r][c]=0;S.corner[r][c]=[];S.center[r][c]=[];}));
+}
+function setOut(prop,val){
+  if(!selIsOutside())return;const k=sel[0];
+  change(()=>{const o=P.outside[k]||{t:''};
+    if(val)o[prop]=val;else delete o[prop];
+    if(prop==='dir'&&val&&!o.tg)o.tg=(DIRS[val][0]&&DIRS[val][1])?'point':'edge';
+    if(prop==='dir'&&!val){delete o.tg;delete o.corner;}
+    if(!o.t&&!o.dir)delete P.outside[k];else P.outside[k]=o;});
 }
 function filled(){for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!digitAt(r,c))return false;return true;}
 function check(quiet){
@@ -546,18 +659,17 @@ function check(quiet){
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){const d=digitAt(r,c);if(!d)empty++;else if(P.solution&&P.solution[r][c]!==d)wrong++;}
   const conf=conflicts().size;
   if(P.solution){
-    if(!empty&&!wrong){say('정답입니다.','ok');stopTimer();return;}
+    if(!empty&&!wrong){say('정답입니다.');stopTimer();return;}
     if(quiet)return;
-    say(wrong?`정답과 다른 칸이 ${wrong}개 있습니다. 빈칸 ${empty}개.`:`지금까지는 모두 맞습니다. 빈칸 ${empty}개.`,wrong?'no':'');
+    say(wrong?`정답과 다른 칸이 ${wrong}개 있습니다. 빈칸 ${empty}개.`:`지금까지는 모두 맞습니다. 빈칸 ${empty}개.`);
   }else{
-    if(!empty&&!conf){say('행·열·영역에 중복 없이 다 채웠습니다. 변형 규칙은 직접 확인하세요.','ok');stopTimer();return;}
+    if(!empty&&!conf){say('행·열·영역에 중복 없이 다 채웠습니다. 변형 규칙은 직접 확인하세요.');stopTimer();return;}
     if(quiet)return;
-    say(conf?`같은 숫자가 겹치는 칸이 ${conf}개 있습니다. 빈칸 ${empty}개.`:`중복은 없습니다. 빈칸 ${empty}개.`,conf?'no':'');
+    say(conf?`같은 숫자가 겹치는 칸이 ${conf}개 있습니다. 빈칸 ${empty}개.`:`중복은 없습니다. 빈칸 ${empty}개.`);
   }
 }
 function autoDone(){if(mode==='solve'&&filled())check(true);}
 
-/* timer */
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 function startTimer(){if(tRun)return;tRun=true;tInt=setInterval(()=>{tSec++;$('timer').textContent=fmt(tSec);},1000);$('b-tstart').textContent='멈춤';}
 function stopTimer(){tRun=false;clearInterval(tInt);$('b-tstart').textContent='시작';}
@@ -565,7 +677,7 @@ function stopTimer(){tRun=false;clearInterval(tInt);$('b-tstart').textContent='�
 /* ---------- pointer ---------- */
 function addSel(k,remove){const i=sel.indexOf(k);if(remove){if(i>=0)sel.splice(i,1);}else if(i<0)sel.push(k);else{sel.splice(i,1);sel.push(k);}}
 svg.addEventListener('pointerdown',e=>{
-  if(e.button)return;e.preventDefault();
+  if(e.button)return;e.preventDefault();svg.focus&&document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
   const q=svgPt(e),[r,c]=cellOf(q),g=inGrid(r,c);
   const selecting=mode==='solve'||tool==='select';
   if(selecting){
@@ -577,7 +689,7 @@ svg.addEventListener('pointerdown',e=>{
     const rem=add&&sel.includes(k);
     addSel(k,rem);drag={kind:'sel',rem};svg.setPointerCapture(e.pointerId);render();return;
   }
-  if(tool==='line'){if(!g)return;draft={cells:[[r,c]],type:lineType,color:lineColor};drag={kind:'line'};svg.setPointerCapture(e.pointerId);render();return;}
+  if(TOOL_LINE[tool]){if(!g)return;const [type,col]=TOOL_LINE[tool];draft={cells:[[r,c]],type,color:col||lineColor};drag={kind:'line'};svg.setPointerCapture(e.pointerId);render();return;}
   if(tool==='mark'){
     const x=Math.round(q.x/50),y=Math.round(q.y/50);if(x<0||y<0||x>2*N||y>2*N)return;
     const text=(markShape==='txt'||markShape==='circ')?$('mark-text').value.trim():'';
@@ -588,7 +700,7 @@ svg.addEventListener('pointerdown',e=>{
   if(tool==='erase'){
     const mi=P.marks.findIndex(m=>Math.hypot(m.x*50-q.x,m.y*50-q.y)<30);
     if(mi>=0){change(()=>P.marks.splice(mi,1));return;}
-    if(!g)return;
+    if(!g){if(P.showOutside&&inRing(r,c)&&P.outside[K(r,c)])change(()=>delete P.outside[K(r,c)]);return;}
     const has=a=>a.cells.some(x=>x[0]===r&&x[1]===c);
     let i=P.lines.map(has).lastIndexOf(true);if(i>=0){change(()=>P.lines.splice(i,1));return;}
     i=P.cages.map(has).lastIndexOf(true);if(i>=0){change(()=>P.cages.splice(i,1));return;}
@@ -604,15 +716,14 @@ svg.addEventListener('pointermove',e=>{
   cs.push([r,c]);render();
 });
 function endDrag(){
-  if(drag&&drag.kind==='line'&&draft){const d=draft;draft=null;if(d.cells.length>1||d.type!=='line'&&d.cells.length===1&&d.type==='thermo'&&false)change(()=>P.lines.push(d));else render();}
+  if(drag&&drag.kind==='line'&&draft){const d=draft;draft=null;if(d.cells.length>1)change(()=>P.lines.push(d));else render();}
   drag=null;
 }
 svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
-$('stage').addEventListener('pointerdown',e=>{if(e.target===$('stage')){sel=[];render();}});
 
 /* ---------- keyboard ---------- */
 document.addEventListener('keydown',e=>{
-  if($('dlg').open)return;
+  if($('dlg').open||$('pasteDlg').open)return;
   const t=e.target;if(t.matches&&t.matches('input[type=text],textarea,select'))return;
   const mod=e.metaKey||e.ctrlKey,code=e.code;
   if(mod&&code==='KeyZ'){e.preventDefault();e.shiftKey?redo():undo();return;}
@@ -626,7 +737,7 @@ document.addEventListener('keydown',e=>{
     enter(d,e.shiftKey?'corner':e.ctrlKey?'center':inputMode);return;
   }
   if(code==='Backspace'||code==='Delete'){e.preventDefault();del();return;}
-  if(code==='Escape'){sel=[];render();return;}
+  if(code==='Escape'){if(document.body.classList.contains('recording')&&!sel.length){setRec(false);return;}sel=[];render();return;}
   if(code.startsWith('Arrow')){
     e.preventDefault();
     const dr={ArrowUp:-1,ArrowDown:1}[code]||0,dc={ArrowLeft:-1,ArrowRight:1}[code]||0;
@@ -645,11 +756,12 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- wiring ---------- */
+function setRec(on){document.body.classList.toggle('recording',on);}
 $('m-solve').onclick=()=>{mode='solve';sel=sel.filter(k=>inGrid(...parse(k)));draft=null;syncAll();};
 $('m-edit').onclick=()=>{mode='edit';syncAll();};
 $('lib').onchange=e=>openItem(+e.target.value);
 $('b-new').onclick=()=>{persist();lib.items.push({id:'n'+Date.now(),p:blankPuzzle(9),s:null});mode='edit';openItem(lib.items.length-1);$('e-title').focus();$('e-title').select();};
-$('b-dup').onclick=()=>{persist();const p=JSON.parse(JSON.stringify(P));p.name+=' 사본';lib.items.push({id:'n'+Date.now(),p,s:null});openItem(lib.items.length-1);};
+$('b-dup').onclick=()=>{persist();const p=JSON.parse(JSON.stringify(P));p.name+=' 사본';lib.items.push({id:'n'+Date.now(),p,s:null});openItem(lib.items.length-1);say('사본을 만들었습니다.');};
 let delArmed=0;
 $('b-del').onclick=()=>{
   const b=$('b-del');
@@ -658,8 +770,8 @@ $('b-del').onclick=()=>{
   lib.items.splice(lib.cur,1);if(!lib.items.length)lib.items.push({id:'n'+Date.now(),p:blankPuzzle(9),s:null});
   openItem(Math.min(lib.cur,lib.items.length-1));
 };
-$('b-full').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}};
-$('b-focus').onclick=()=>{const on=document.body.classList.toggle('focus');$('b-focus').textContent=on?'상단 메뉴 보이기':'상단 메뉴 숨기기';};
+$('b-rec').onclick=()=>{setRec(true);sel=sel.filter(k=>inGrid(...parse(k)));if(mode==='edit'){mode='solve';syncAll();}};
+$('b-exitrec').onclick=()=>setRec(false);
 
 for(const [id,key] of [['e-title','name'],['e-author','author'],['e-rules','rules']]){
   const el=$(id);
@@ -670,41 +782,44 @@ for(const [id,key] of [['e-title','name'],['e-author','author'],['e-rules','rule
 $('e-size').onchange=e=>{const n=+e.target.value;if(n===N)return;pushUndo();const np=blankPuzzle(n);np.name=P.name;np.author=P.author;np.rules=P.rules;np.showOutside=P.showOutside;np.diag=P.diag;P=np;N=n;S=blankSolve(n);sel=[];persist();syncAll();};
 $('e-out').onchange=e=>change(()=>{P.showOutside=e.target.checked;sel=sel.filter(k=>inGrid(...parse(k)));});
 $('e-diag').onchange=e=>change(()=>{P.diag=e.target.checked;});
-$('b-setsol').onclick=()=>{if(!filled()){$('solinfo').textContent='빈칸이 남아 있습니다. 풀이 화면에서 모든 칸을 채운 뒤 다시 눌러 주세요.';return;}
-  change(()=>{P.solution=Array.from({length:N},(_,r)=>Array.from({length:N},(_,c)=>digitAt(r,c)));});syncInfo();};
+$('b-setsol').onclick=()=>{if(!filled()){say('빈칸이 남아 있습니다. 풀이 화면에서 모든 칸을 채운 뒤 다시 눌러 주세요.');return;}
+  change(()=>{P.solution=Array.from({length:N},(_,r)=>Array.from({length:N},(_,c)=>digitAt(r,c)));});syncInfo();say('정답을 저장했습니다.');};
 $('b-clrsol').onclick=()=>{change(()=>{P.solution=null;});syncInfo();};
+$('b-regreset').onclick=()=>change(()=>{P.regions=defaultRegions(N);});
 
-$('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;inputMode=b.dataset.im;syncPad();};
-$('pad').onclick=e=>{const b=e.target.closest('button');if(b)enter(+b.dataset.d,inputMode);};
-$('b-del2').onclick=del;
-$('b-undo').onclick=$('b-undo2').onclick=undo;$('b-redo').onclick=$('b-redo2').onclick=redo;
+$('modes').onclick=e=>{const b=e.target.closest('[data-im]');if(!b)return;inputMode=b.dataset.im;syncPad();};
+$('pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d;if(!d){del();return;}if(mode==='edit')editType(String(d));else enter(d,inputMode);};
+$('swatches').innerHTML=`<button class="swatch" data-c="0" style="--c:#fffefb" aria-label="색 지우기"></button>`+SOLVE_COLORS.map((c,i)=>`<button class="swatch" data-c="${i+1}" style="--c:${c}" aria-label="색 ${i+1}"></button>`).join('');
+$('swatches').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.c;
+  if(v)enter(v,'color');else{const cells=sel.map(parse).filter(([r,c])=>inGrid(r,c));if(cells.length)change(()=>cells.forEach(([r,c])=>S.color[r][c]=0));}};
+$('b-undo').onclick=undo;$('b-redo').onclick=redo;
 $('b-tstart').onclick=()=>tRun?stopTimer():startTimer();
 $('b-treset').onclick=()=>{stopTimer();tSec=0;$('timer').textContent='00:00';};
 $('b-check').onclick=()=>check(false);
-$('b-restart').onclick=()=>{change(()=>{S=blankSolve(N);});say('풀이 흔적을 모두 지웠습니다. 되돌리기로 복구할 수 있습니다.');};
+$('b-restart').onclick=()=>{change(()=>{S=blankSolve(N);});say('풀이를 모두 지웠습니다. ↶ 로 되돌릴 수 있습니다.');};
 $('c-conf').onchange=e=>{showConf=e.target.checked;render();};
 
 $('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;tool=b.dataset.tool;if(tool!=='select')sel=[];syncMode();render();};
-$('arrows').innerHTML=['↖','↑','↗','←','→','↙','↓','↘'].map(a=>`<button class="chip" data-ch="${a}">${a}</button>`).join('');
-$('arrows').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(selIsOutside())editType(b.dataset.ch);};
-$('shades').innerHTML=SHADE_COLORS.map((c,i)=>`<button class="sw" data-sh="${i}" style="--c:${c}" aria-label="배경색 ${i+1}"></button>`).join('')+'<button class="sw none" data-sh="-1" aria-label="배경색 지우기">×</button>';
-$('shades').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.sh,cells=sel.map(parse).filter(([r,c])=>inGrid(r,c));if(!cells.length)return;
+$('o-dir').innerHTML='<button data-dir="">없음</button>'+['↖','↑','↗','←','→','↙','↓','↘'].map(a=>`<button data-dir="${a}">${a}</button>`).join('');
+$('o-dir').onclick=e=>{const b=e.target.closest('button');if(b)setOut('dir',b.dataset.dir);};
+$('o-tg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=P.outside[sel[0]];if(!o||!o.dir){say('먼저 화살표 방향을 고르세요.');return;}setOut('tg',b.dataset.tg);};
+$('o-corner').onclick=e=>{const b=e.target.closest('button');if(b)setOut('corner',b.dataset.cr==='auto'?'':b.dataset.cr);};
+$('shades').innerHTML=SHADE_COLORS.map((c,i)=>`<button class="swatch" data-sh="${i}" style="--c:${c}" aria-label="배경색 ${i+1}"></button>`).join('')+'<button data-sh="-1">지우기</button>';
+$('shades').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.sh,cells=sel.map(parse).filter(([r,c])=>inGrid(r,c));if(!cells.length){say('먼저 칸을 고르세요.');return;}
   change(()=>cells.forEach(([r,c])=>{if(v<0)delete P.shade[K(r,c)];else P.shade[K(r,c)]=v;}));};
-$('b-cage').onclick=()=>{const cells=sel.map(parse).filter(([r,c])=>inGrid(r,c));if(!cells.length)return;const sum=$('cage-sum').value.trim();
+$('b-cage').onclick=()=>{const cells=sel.map(parse).filter(([r,c])=>inGrid(r,c));if(!cells.length){say('먼저 묶을 칸을 고르세요.');return;}const sum=$('cage-sum').value.trim();
   change(()=>P.cages.push({cells,sum}));sel=[];$('cage-sum').value='';render();};
-$('regs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.reg,cells=sel.map(parse).filter(([r,c])=>inGrid(r,c));if(!cells.length)return;
+$('regs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.reg,cells=sel.map(parse).filter(([r,c])=>inGrid(r,c));if(!cells.length){say('먼저 칸을 고르세요.');return;}
   change(()=>cells.forEach(([r,c])=>P.regions[r][c]=v));};
-$('b-regreset').onclick=()=>change(()=>{P.regions=defaultRegions(N);});
-$('ltypes').onclick=e=>{const b=e.target.closest('button');if(!b)return;lineType=b.dataset.lt;document.querySelectorAll('#ltypes button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
-$('lcolors').innerHTML=LINE_COLORS.map((c,i)=>`<button class="sw" data-lc="${i}" style="--c:${c}" aria-pressed="${i===0}" aria-label="선 색 ${i+1}"></button>`).join('');
-$('lcolors').onclick=e=>{const b=e.target.closest('button');if(!b)return;lineColor=+b.dataset.lc;document.querySelectorAll('#lcolors button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  lineType='line';document.querySelectorAll('#ltypes button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lt==='line'));};
-$('mshapes').onclick=e=>{const b=e.target.closest('button');if(!b)return;markShape=b.dataset.ms;document.querySelectorAll('#mshapes button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
-$('mpresets').innerHTML=['X','V','<','>','∧','∨','=','≠'].map(a=>`<button class="chip" data-p="${esc(a)}">${esc(a)}</button>`).join('');
+$('lcolors').innerHTML=LINE_CHOICES.map((c,i)=>`<button class="swatch${i===0?' active':''}" data-lc="${c}" style="--c:${c}" aria-label="선 색 ${i+1}"></button>`).join('');
+$('lcolors').onclick=e=>{const b=e.target.closest('button');if(!b)return;lineColor=b.dataset.lc;setActive('#lcolors button',x=>x===b);};
+$('mshapes').onclick=e=>{const b=e.target.closest('button');if(!b)return;markShape=b.dataset.ms;setActive('#mshapes button',x=>x===b);};
+setActive('#mshapes button',b=>b.dataset.ms===markShape);
+$('mpresets').innerHTML=['X','V','<','>','∧','∨','=','≠'].map(a=>`<button data-p="${esc(a)}">${esc(a)}</button>`).join('');
 $('mpresets').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('mark-text').value=b.dataset.p;
-  if(markShape!=='txt'&&markShape!=='circ'){markShape='txt';document.querySelectorAll('#mshapes button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ms==='txt'));}};
+  if(markShape!=='txt'&&markShape!=='circ'){markShape='txt';setActive('#mshapes button',x=>x.dataset.ms==='txt');}};
 
-/* code dialog */
+/* dialogs */
 const encode=p=>'SS1:'+btoa(unescape(encodeURIComponent(JSON.stringify(p))));
 function decode(s){s=s.replace(/\s+/g,'');if(!s.startsWith('SS1:'))throw new Error('SS1: 로 시작하는 코드가 아닙니다.');return JSON.parse(decodeURIComponent(escape(atob(s.slice(4)))));}
 $('b-code').onclick=()=>{$('code').value=encode(P);$('code-msg').textContent='';$('dlg').showModal();$('code').select();};
@@ -712,8 +827,13 @@ $('b-close').onclick=()=>$('dlg').close();
 $('b-copy').onclick=async()=>{const c=encode(P);$('code').value=c;$('code').select();
   try{await navigator.clipboard.writeText(c);$('code-msg').textContent='복사했습니다. 메모장이나 메신저에 붙여 넣어 보관하세요.';}
   catch(e){$('code-msg').textContent='자동 복사가 막혀 있습니다. 위 글자를 직접 복사해 주세요 (⌘C).';}};
-$('b-import').onclick=()=>{try{const p=normalize(decode($('code').value));persist();lib.items.push({id:'n'+Date.now(),p,s:null});$('dlg').close();openItem(lib.items.length-1);}
+$('b-import').onclick=()=>{try{const p=normalize(decode($('code').value));persist();lib.items.push({id:'n'+Date.now(),p,s:null});$('dlg').close();openItem(lib.items.length-1);say('문제를 불러왔습니다.');}
   catch(e){$('code-msg').textContent='불러오지 못했습니다. '+(e.message||'코드가 잘렸는지 확인해 주세요.');}};
+$('b-paste').onclick=()=>{$('paste-val').value='';$('paste-msg').textContent='';$('pasteDlg').showModal();};
+$('b-pcancel').onclick=()=>$('pasteDlg').close();
+$('b-papply').onclick=()=>{const s=$('paste-val').value.replace(/\s+/g,'');
+  if(!/^[0-9.]{81}$/.test(s)){$('paste-msg').textContent=`숫자와 점으로 된 81자리가 필요합니다. 지금은 ${s.length}자리입니다.`;return;}
+  change(()=>{for(let i=0;i<81;i++)P.given[Math.floor(i/9)][i%9]=s[i]==='.'?0:+s[i];S=blankSolve(9);P.solution=null;});$('pasteDlg').close();syncInfo();say('문제를 적용했습니다.');};
 
 async function boot(){
   const h=decodeURIComponent(location.hash.slice(1));let miss=false;
@@ -725,11 +845,11 @@ async function boot(){
       try{const s=JSON.parse(localStorage.getItem('sudoku-studio-play-'+h));if(okSolve(s,N))S=s;}catch(e){}
       mode='solve';sel=[];undoStack=[];redoStack=[];draft=null;
       document.body.classList.add('viewer');document.title=P.name+' · 스도쿠 스튜디오';
-      syncAll();say('칸을 고르고 숫자를 입력하세요. 풀이는 이 브라우저에 자동 저장됩니다.');return;
+      syncAll();return;
     }catch(e){miss=true;}
   }
   viewer=null;document.body.classList.remove('viewer');loadLib();
-  if(miss)say('주소의 문제('+h+')를 찾지 못했습니다. 링크를 다시 확인해 주세요.','no');
+  if(miss)say('주소의 문제('+h+')를 찾지 못했습니다. 링크를 다시 확인해 주세요.');
 }
 window.addEventListener('hashchange',boot);
 boot();
