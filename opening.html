@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>국대스도쿠 오프닝</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one centred title card on the studio's paper grid. Light theme by choice, matching the studio. */
+:root{--bg:#f4f3ee;--ink:#24372f;--muted:#7c857b;--green:#306553;--border:#dedfd5;--paper:#fffefb;
+  --display:"Black Han Sans","Noto Sans KR","Apple SD Gothic Neo",sans-serif;
+  --font:Inter,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background-color:var(--bg);background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:80px 80px;background-position:center;
+  color:var(--ink);font-family:var(--font);display:flex;align-items:center;justify-content:center;padding:24px;
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='15' fill='%23e53935' fill-opacity='.38' stroke='%23e53935' stroke-width='3'/%3E%3Ccircle cx='20' cy='20' r='2.5' fill='%23e53935'/%3E%3C/svg%3E") 20 20, auto}
+main{background:var(--paper);border:4px solid #34473d;padding:clamp(32px,5vw,64px) clamp(32px,7vw,96px);display:flex;flex-direction:column;align-items:center;gap:clamp(14px,2vw,22px);text-align:center;max-width:min(1100px,100%)}
+.mark{width:clamp(96px,11vw,150px);height:auto;display:block}
+.channel{font-family:var(--display);font-size:clamp(34px,4.6vw,64px);line-height:1;letter-spacing:1px}
+.ep{display:inline-flex;align-items:center;gap:12px;font-size:clamp(15px,1.6vw,22px);font-weight:700;letter-spacing:4px;color:var(--green)}
+.ep i{width:.8em;height:.8em;display:inline-block}
+.rule{width:100%;height:1px;background:var(--border);margin:6px 0}
+h1{margin:0;font-size:clamp(34px,5.2vw,76px);font-weight:650;letter-spacing:-2px;line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}
+.author{font-size:clamp(15px,1.7vw,24px);color:var(--muted);white-space:pre-wrap}
+.tag{font-size:clamp(14px,1.5vw,21px);color:var(--green);letter-spacing:5px;font-weight:500}
+.hint{position:fixed;right:15px;bottom:12px;font-size:10px;color:var(--muted);opacity:.3}
+main>*{animation:rise .7s both}
+main>*:nth-child(2){animation-delay:.08s}main>*:nth-child(3){animation-delay:.16s}main>*:nth-child(4){animation-delay:.24s}main>*:nth-child(5){animation-delay:.32s}main>*:nth-child(6){animation-delay:.4s}main>*:nth-child(7){animation-delay:.48s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){main>*{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <svg class="mark" role="img" aria-label="국대스도쿠" viewBox="0 0 500 500">
+    <defs><clipPath id="c"><circle cx="250" cy="250" r="250"/></clipPath></defs>
+    <g clip-path="url(#c)">
+      <g transform="rotate(33.7 250 250)">
+        <circle cx="250" cy="250" r="250" fill="#0047a0"/>
+        <path d="M0 250A250 250 0 0 1 500 250A125 125 0 0 0 250 250A125 125 0 0 1 0 250Z" fill="#cd2e3a"/>
+      </g>
+      <path d="M167 0V500M333 0V500M0 167H500M0 333H500" stroke="#fffefb" stroke-width="14" fill="none"/>
+    </g>
+  </svg>
+  <div class="channel">국대스도쿠</div>
+  <div class="ep" id="ep" hidden><i style="background:#cd2e3a"></i><span id="epno"></span><i style="background:#0047a0"></i></div>
+  <div class="rule" id="rule" hidden></div>
+  <h1 id="title" hidden></h1>
+  <div class="author" id="author" hidden></div>
+  <div class="tag">국가대표가 푸는 변형 스도쿠</div>
+</main>
+<div class="hint" id="hint">Enter 또는 클릭으로 문제 화면으로</div>
+<script>
+const $=id=>document.getElementById(id);
+const id=decodeURIComponent(location.hash.slice(1));
+const ok=/^[A-Za-z0-9-]+$/.test(id);
+function decode(s){s=s.replace(/\s+/g,'');if(!s.startsWith('SS1:'))throw new Error('bad');return JSON.parse(decodeURIComponent(escape(atob(s.slice(4)))));}
+async function load(){
+  if(!ok){$('hint').textContent='주소 끝에 #ep-001처럼 문제 이름을 붙여 주세요';return;}
+  const n=id.match(/(\d+)\s*$/);
+  if(n){$('epno').textContent='EPISODE '+Number(n[1]);$('ep').hidden=false;}
+  try{
+    const res=await fetch('puzzles/'+id+'.txt',{cache:'no-cache'});if(!res.ok)throw new Error('none');
+    const p=decode(await res.text());
+    if(p.name){$('title').textContent=p.name;$('title').hidden=false;$('rule').hidden=false;document.title=p.name+' · 국대스도쿠';}
+    if(p.author){$('author').textContent=p.author;$('author').hidden=false;}
+  }catch(e){$('hint').textContent='문제('+id+')를 찾지 못했습니다';}
+}
+function go(){if(!ok)return;try{sessionStorage.setItem('ss-rec','1');}catch(e){}location.href='./#'+id;}
+document.addEventListener('keydown',e=>{if(e.code==='Enter'||e.code==='Space'||e.code==='ArrowRight'){e.preventDefault();go();}});
+document.addEventListener('click',go);
+window.addEventListener('hashchange',()=>location.reload());
+load();
+</script>
+</body>
+</html>
