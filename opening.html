@@ -66,6 +66,7 @@ async function load(){
     const res=await fetch('puzzles/'+id+'.txt',{cache:'no-cache'});if(!res.ok)throw new Error('none');
     const p=decode(await res.text());
     if(p.name){$('title').textContent=p.name;$('title').hidden=false;$('rule').hidden=false;document.title=p.name+' · 국대스도쿠';}
+    if(p.label){$('epno').textContent=String(p.label).slice(0,40);$('ep').hidden=false;}
     if(p.author){$('author').textContent=p.author;$('author').hidden=false;}
   }catch(e){$('hint').textContent='문제('+id+')를 찾지 못했습니다';}
 }

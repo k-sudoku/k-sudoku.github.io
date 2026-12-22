@@ -382,7 +382,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 /* ---------- data ---------- */
 function defaultRegions(n){const [br,bc]=BOX[n];return Array.from({length:n},(_,r)=>Array.from({length:n},(_,c)=>Math.floor(r/br)*(n/bc)+Math.floor(c/bc)));}
 function blankPuzzle(n){return {v:1,name:'새로운 한 문제',author:'',rules:'',size:n,regions:defaultRegions(n),
-  given:Array.from({length:n},()=>Array(n).fill(0)),outside:{},showOutside:true,diag:false,cages:[],lines:[],marks:[],shade:{},solution:null};}
+  given:Array.from({length:n},()=>Array(n).fill(0)),outside:{},showOutside:true,diag:false,cages:[],lines:[],marks:[],paths:[],shade:{},solution:null};}
 function blankSolve(n){const m=f=>Array.from({length:n},()=>Array.from({length:n},f));
   return {val:m(()=>0),corner:m(()=>[]),center:m(()=>[]),color:m(()=>0)};}
 function normalize(p){
@@ -392,7 +392,8 @@ function normalize(p){
   if(!okGrid(q.given))q.given=blankPuzzle(n).given;
   if(!okGrid(q.regions))q.regions=defaultRegions(n);
   if(q.solution&&!okGrid(q.solution))q.solution=null;
-  for(const k of ['cages','lines','marks'])if(!Array.isArray(q[k]))q[k]=[];
+  for(const k of ['cages','lines','marks','paths'])if(!Array.isArray(q[k]))q[k]=[];
+  q.paths=q.paths.filter(p=>p&&Array.isArray(p.pts)&&p.pts.length>1&&p.pts.every(a=>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite)));
   for(const k of ['outside','shade'])if(!q[k]||typeof q[k]!=='object')q[k]={};
   for(const k in q.outside){let o=q.outside[k];if(typeof o==='string')o={t:o};
     if(!o||typeof o!=='object'){delete q.outside[k];continue;}
@@ -510,6 +511,16 @@ function lineSvg(L,preview){
   if(pts.length<2)return '';
   return `<path class="g-cline"${op} stroke="${lineColorOf(L)}" d="${poly(pts)}"/>`;
 }
+function pathSvg(p){
+  const pts=p.pts.map(([x,y])=>[x*100,y*100]),col=/^#[0-9a-fA-F]{3,8}$/.test(p.color||'')?p.color:'#657d6c',R=38;
+  let out='';
+  if(p.circle){const dx=pts[1][0]-pts[0][0],dy=pts[1][1]-pts[0][1],l=Math.hypot(dx,dy)||1;
+    out+=`<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="${R}" fill="none" stroke="${col}" stroke-width="4.5"/>`;
+    pts[0]=[pts[0][0]+dx/l*R,pts[0][1]+dy/l*R];}
+  let d=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');
+  if(p.head!==false){const e=pts[pts.length-1],f=pts[pts.length-2];d+=headPath(f[0],f[1],e[0],e[1],20);}
+  return out+`<path d="${d}" fill="none" stroke="${col}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
 const isCellShape=m=>m.x%2===1&&m.y%2===1&&(m.shape==='sq'||(m.shape==='circ'&&!m.text));
 function markSvg(m){
   const x=m.x*50,y=m.y*50,center=(m.x%2===1&&m.y%2===1);
@@ -526,7 +537,9 @@ function markSvg(m){
 const CORNER_POS=[[19,21],[50,21],[81,21],[19,50],[81,50],[19,79],[50,79],[81,79],[50,50]];
 function render(){
   const M=margin(),W=N*100,o=[],ed=mode==='edit';
-  svg.setAttribute('viewBox',`${-M} ${-M} ${W+2*M} ${W+2*M}`);
+  let bx0=-M,by0=-M,bx1=W+M,by1=W+M;
+  for(const p of P.paths)for(const [x,y] of p.pts){bx0=Math.min(bx0,x*100-50);by0=Math.min(by0,y*100-50);bx1=Math.max(bx1,x*100+50);by1=Math.max(by1,y*100+50);}
+  svg.setAttribute('viewBox',`${bx0} ${by0} ${bx1-bx0} ${by1-by0}`);
   o.push(`<rect class="g-paper" x="0" y="0" width="${W}" height="${W}"/>`);
   // outside boxes and labels
   const arrows=[];
@@ -562,6 +575,7 @@ function render(){
     if(r+1<N&&P.regions[r][c]!==P.regions[r+1][c])thick+=`M${c*100} ${(r+1)*100}h100`;
   }
   o.push(`<path class="g-thin" d="${thin}"/><path class="g-thick" d="${thick}"/><rect class="g-thick" x="0" y="0" width="${W}" height="${W}"/>`);
+  for(const p of P.paths)o.push(pathSvg(p));
   for(const g of arrows)o.push(`<path class="g-oarrow" d="M${g.x1.toFixed(1)} ${g.y1.toFixed(1)}L${g.x2.toFixed(1)} ${g.y2.toFixed(1)}${headPath(g.x1,g.y1,g.x2,g.y2,13)}"/>`);
   for(const cg of P.cages){
     o.push(`<path class="g-cage" d="${cagePath(cg.cells)}"/>`);
